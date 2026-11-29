@@ -1,9 +1,12 @@
 source_system,kode,position_type
-angkasabiru,S,Struktural
-angkasabiru,F,Fungsional
-angkasabiru,N,Non Struktural
-angkasabiruretail,1,Struktural
-angkasabiruretail,2,Fungsional
-angkasabiruretail,3,Komisaris
-angkasabiruretail,4,Anggota Komite
-angkasabiruretail,5,Direksi
+angkasabiru,PT1,Struktural
+angkasabiru,PT2,Fungsional
+angkasabiru,PT3,Pelaksana
+angkasabiruretail,PT1,Struktural
+angkasabiruretail,PT2,Fungsional
+angkasabiruretail,PT3,Pelaksana
+angkasabiruretail,PT4,Kontrak
+angkasabiruretail,PT5,Penugasan
+abdestination,DPT1,Struktural
+abdestination,DPT2,Fungsional
+abdestination,DPT3,Pelaksana

@@ -1,6 +1,6 @@
 version: 2
 seeds:
   - name: ref_position_type_gold
-    description: "Nama tipe posisi per kode milik tiap perusahaan, sesuai master position_types masing-masing sumber."
+    description: "Nama tipe posisi per kode milik tiap perusahaan, sama dengan endpoint position_types tiap sumber (kode = position_master.fk_position_type_id). Kode baru dari sumber harus ditambahkan di sini; tests/test_gold.py menggagalkan uji bila ada master posisi yang tipenya tidak terpetakan."
     config:
       column_types: {source_system: text, kode: text, position_type: text}

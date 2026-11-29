@@ -80,6 +80,16 @@ def test_varian_bawaan_hanya_untuk_master_tanpa_varian(dwh, datahub):
         assert scalar(datahub, "select count(*) from gold.dim_position_variant where is_default_variant and position_variant_key like %s", (f"{kode}-%",)) == harap, sumber
 
 
+def test_tipe_posisi_terisi_untuk_semua_master(datahub):
+    """position_type diisi dari seed ref_position_type_gold lewat kode tipe posisi milik sumber. Kode yang tidak ada
+    di seed membuat kolomnya kosong diam-diam (pernah kosong di semua baris), jadi setiap master harus terpetakan."""
+    kosong = query(datahub, """select split_part(position_master_key, '-', 1), count(*) from gold.dim_position_master
+                               where position_master_key <> 'UNKNOWN' and position_type is null group by 1""")
+    assert kosong == [], f"master posisi tanpa position_type per perusahaan: {kosong}"
+    assert {r[0] for r in query(datahub, "select distinct position_type from gold.dim_position_master where position_type is not null")} \
+        <= {"Struktural", "Fungsional", "Pelaksana", "Kontrak", "Penugasan"}
+
+
 def test_umur_wajar(datahub):
     """Tanggal lahir placeholder (1900 ke bawah) tidak boleh menghasilkan umur tidak masuk akal."""
     assert scalar(datahub, "select coalesce(max(age), 0) from gold.dim_employee") < 100

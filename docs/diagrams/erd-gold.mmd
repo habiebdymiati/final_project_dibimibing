@@ -1,0 +1,147 @@
+erDiagram
+    direction LR
+    %% ERD gold: 13 tabel dari schema gold yang berjalan (kolom dari schema gold yang berjalan; relasi mengikuti uji relasi di dbt/models/gold/_gold.yml)
+    dim_employee {
+        varchar employee_key PK
+        varchar employee_id
+        text full_name
+        text gender
+        integer age
+        text current_grade
+        text current_band
+        text current_job_family
+        text current_area
+        text current_directorate
+        text current_org_group
+    }
+    dim_company {
+        text company_key PK
+        text company_code
+        text company_name
+        text company_type
+    }
+    dim_org_unit {
+        text org_unit_key PK
+        text org_unit_id
+        text org_unit_name
+        text org_hierarchy_path
+        integer org_level
+    }
+    dim_position_master {
+        text position_master_key PK
+        text position_master_id
+        text position_master_name
+        text job_family_name
+        text job_function_name
+        text position_type
+    }
+    dim_position_variant {
+        text position_variant_key PK
+        text position_variant_id
+        text position_variant_name
+        text position_master_key FK
+        text org_unit_key FK
+        text grade_name
+        integer job_class
+        text band_key FK
+        text band_name
+        boolean is_default_variant
+    }
+    dim_band {
+        text band_key PK
+        text band_code
+        text band_name
+        integer band_order
+        text band_category
+        integer job_class_min
+        integer job_class_max
+        text source_system_code
+    }
+    dim_contract_type {
+        text contract_type_key PK
+        text contract_type
+        text contract_type_name
+    }
+    dim_date {
+        date date_key PK
+        integer year
+        integer quarter
+        integer month
+        text month_name
+    }
+    dim_period {
+        text period_key PK
+        integer year
+        integer quarter
+        text period_label
+    }
+    dim_nine_box {
+        integer nine_box_key PK
+        text nine_box_label
+        text performance_level
+        text capacity_level
+        text talent_cluster
+    }
+    fact_employee_snapshot {
+        text snapshot_key PK
+        varchar employee_key FK
+        text position_variant_key FK
+        text org_unit_key FK
+        text company_key FK
+        date date_key FK
+        text contract_type_key FK
+        integer tenure_in_position_months
+        integer tenure_in_grade_months
+        integer tenure_in_company_months
+        numeric performance_score_avg_3y
+        numeric job_fit_score
+        numeric learning_agility_score
+        boolean is_mandatory_training_complete
+        boolean is_top_talent
+        boolean has_active_disciplinary
+        date contract_expiry_date
+    }
+    fact_talent_analytics {
+        text talent_key PK
+        varchar employee_key FK
+        text period_key FK
+        integer nine_box_key FK
+        numeric performance_axis_score
+        numeric capacity_axis_score
+        numeric eqs_score
+        numeric kinerja_component
+        numeric kompetensi_component
+        numeric pengalaman_component
+        numeric aspirasi_component
+        numeric pelatihan_component
+        numeric rekam_jejak_component
+        boolean is_in_talent_pool
+        integer talent_pool_ranking
+        boolean is_top_talent
+    }
+    fact_talent_mobility {
+        text talent_mobility_key PK
+        varchar id_employee FK
+        integer mobility_sequence
+        varchar new_nip
+        text old_nip
+        text full_name
+        text company_origin_code
+        text company_current_code
+        date dt_start_origin
+        date dt_mobility_start
+        boolean is_current
+    }
+    dim_position_master ||--o{ dim_position_variant : "position_master_key"
+    dim_org_unit ||--o{ dim_position_variant : "org_unit_key"
+    dim_band ||--o{ dim_position_variant : "band_key"
+    dim_employee ||--o{ fact_employee_snapshot : "employee_key"
+    dim_position_variant ||--o{ fact_employee_snapshot : "position_variant_key"
+    dim_org_unit ||--o{ fact_employee_snapshot : "org_unit_key"
+    dim_company ||--o{ fact_employee_snapshot : "company_key"
+    dim_date ||--o{ fact_employee_snapshot : "date_key"
+    dim_contract_type ||--o{ fact_employee_snapshot : "contract_type_key"
+    dim_employee ||--o{ fact_talent_analytics : "employee_key"
+    dim_period ||--o{ fact_talent_analytics : "period_key"
+    dim_nine_box ||--o{ fact_talent_analytics : "nine_box_key"
+    dim_employee ||--o{ fact_talent_mobility : "id_employee"

@@ -1,0 +1,23 @@
+erDiagram
+    direction LR
+    %% ERD silver sederhana: 18 entitas per perusahaan, hanya relasi (atribut ada di erd-silver.mmd)
+    company
+    org_unit ||--o{ org_unit : "id_parent_org_unit"
+    job_family ||--o{ position_master : "id_job_family"
+    job_function ||--o{ position_master : "id_job_function"
+    position_master ||--o{ position_variant : "fk_position_master_id"
+    org_unit ||--o{ position_variant : "fk_org_unit_id"
+    band ||--o{ position_variant : "fk_band_id"
+    employee_profile ||--|| employee_identification : "id_employee"
+    employee_profile ||--o| top_talent : "id_employee"
+    employee_profile ||--o{ employee_position_history : "new_nip"
+    position_variant ||--o{ employee_position_history : "fk_position_variant_id"
+    employee_profile ||--o{ employee_contract : "id_employee"
+    employee_profile ||--o{ employee_performance_history : "id_employee"
+    employee_profile ||--o{ employee_disciplinary : "id_employee"
+    employee_profile ||--o{ learning_history : "id_employee"
+    employee_profile ||--o{ learning_agility_assessment : "id_employee"
+    employee_profile ||--o{ competency_assessment : "id_employee"
+    employee_profile ||--o{ career_aspiration : "id_employee"
+    position_master ||--o{ career_aspiration : "id_target_position"
+    job_family ||--o{ career_aspiration : "id_target_job_family"

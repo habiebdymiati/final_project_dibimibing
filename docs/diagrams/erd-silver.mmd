@@ -1,0 +1,136 @@
+erDiagram
+    direction LR
+    %% ERD silver: 18 tabel per perusahaan dan 78 field yang dibaca gold (struktur sama di ketiga perusahaan; 4 kolom teknis dwh_* tidak digambar)
+    company {
+        text id_company PK
+        text company_name
+        text company_type
+    }
+    org_unit {
+        text id_org_unit PK
+        text org_unit_name
+        integer org_level
+        text id_parent_org_unit FK
+    }
+    position_master {
+        text id_position_master PK
+        text position_master_name
+        text fk_position_type_id
+        text id_job_family FK
+        text id_job_function FK
+        text id_grade
+    }
+    position_variant {
+        text id_position_variant PK
+        text fk_position_master_id FK
+        text position_variant_name
+        text fk_org_unit_id FK
+        smallint job_class
+        text fk_band_id FK
+    }
+    band {
+        text id_band PK
+        text band_code
+        text band_name
+        integer band_sequence
+        text band_category
+        integer job_class_min
+        integer job_class_max
+    }
+    job_family {
+        text id_job_family PK
+        text job_family_name
+    }
+    job_function {
+        text id_job_function PK
+        text job_function_name
+    }
+    employee_position_history {
+        text id_position_history PK
+        varchar new_nip FK
+        text fk_position_variant_id FK
+        date dt_position_start
+    }
+    employee_profile {
+        varchar id_employee PK
+        text old_nip
+        varchar new_nip
+        text full_name
+        text employment_status
+        text area_name
+        text directorate_name
+        text org_group_name
+        text band_name
+    }
+    employee_identification {
+        varchar id_employee PK, FK
+        date dt_birth
+        date dt_start_work
+        date dt_grade_start
+        text employment_type
+        text job_class
+        text gender
+    }
+    employee_performance_history {
+        varchar id_employee FK
+        integer period_year
+        numeric performance_score
+    }
+    employee_disciplinary {
+        varchar id_employee FK
+        date dt_disciplinary
+        date dt_disciplinary_end
+        boolean is_aktif
+    }
+    top_talent {
+        varchar id_employee PK, FK
+        boolean is_top_talent
+    }
+    employee_contract {
+        varchar id_employee FK
+        text contract_type
+        date dt_contract_start
+        date dt_contract_end
+        text contract_status
+    }
+    learning_history {
+        varchar id_employee FK
+        boolean is_mandatory
+        date dt_completion
+    }
+    learning_agility_assessment {
+        varchar id_employee FK
+        numeric learning_agility_score
+        date dt_assessment
+    }
+    competency_assessment {
+        varchar id_employee FK
+        numeric job_fit_score
+        date dt_assessment
+    }
+    career_aspiration {
+        varchar id_employee FK
+        text aspiration_source
+        text id_target_position FK
+        text id_target_job_family FK
+        date dt_aspiration
+    }
+    org_unit ||--o{ org_unit : "id_parent_org_unit"
+    job_family ||--o{ position_master : "id_job_family"
+    job_function ||--o{ position_master : "id_job_function"
+    position_master ||--o{ position_variant : "fk_position_master_id"
+    org_unit ||--o{ position_variant : "fk_org_unit_id"
+    band ||--o{ position_variant : "fk_band_id"
+    employee_profile ||--|| employee_identification : "id_employee"
+    employee_profile ||--o| top_talent : "id_employee"
+    employee_profile ||--o{ employee_position_history : "new_nip"
+    position_variant ||--o{ employee_position_history : "fk_position_variant_id"
+    employee_profile ||--o{ employee_contract : "id_employee"
+    employee_profile ||--o{ employee_performance_history : "id_employee"
+    employee_profile ||--o{ employee_disciplinary : "id_employee"
+    employee_profile ||--o{ learning_history : "id_employee"
+    employee_profile ||--o{ learning_agility_assessment : "id_employee"
+    employee_profile ||--o{ competency_assessment : "id_employee"
+    employee_profile ||--o{ career_aspiration : "id_employee"
+    position_master ||--o{ career_aspiration : "id_target_position"
+    job_family ||--o{ career_aspiration : "id_target_job_family"

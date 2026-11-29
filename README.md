@@ -1,4 +1,4 @@
-# Angkasa Biru Data Harmonization — Angkasa Biru & Angkasa Biru Retail
+# Angkasa Biru Data Harmonization — HRIS tiga perusahaan, LMS, dan TMS
 
 Pipeline multi-sumber: menarik data pegawai PT Angkasa Biru (API HRIS AB), PT Angkasa Biru Retail (API HRIS ABR), dan PT Angkasa Biru Destination (API HRIS ABD), ditambah dua sistem grup — Angkasa Biru LMS (learning agility) dan Angkasa Biru TMS (aspirasi karier) —, mengarsipkannya apa adanya di MinIO, memuatnya ke Postgres DWH,
 mentransformasikannya ke layer silver per perusahaan, lalu menggabungkannya menjadi star schema gold
@@ -48,7 +48,7 @@ Airflow dan Metabase tidak dibuka ke host.
 | `staging_<sumber>` | DWH | `transform_silver` | View dbt berisi aturan pemetaan (`stg_*`, `int_*`); tidak menyimpan data |
 | `silver_<sumber>` | DWH | `transform_silver` | 18 tabel per perusahaan (17 entitas katalog BRD + top_talent), **hanya field yang dibaca gold**, sudah diharmonisasi; nama schema dan tabel berakhiran pemilik datanya |
 | `fdw_silver_<sumber>` | Data Hub | `build_gold` | Foreign table cermin silver (tanpa salinan); dibuat ulang tiap run oleh `ingestion/fdw_silver.py` |
-| `gold` | Data Hub | `build_gold` | Star schema gabungan semua perusahaan: 3 fact + 10 dimensi (katalog BRD 6.2); kunci diawali kode sumber (`AB-`, `ABR-`); baris `UNKNOWN` menjamin relasi fact selalu berpasangan |
+| `gold` | Data Hub | `build_gold` | Star schema gabungan semua perusahaan: 3 fact + 10 dimensi (katalog BRD 6.2); kunci diawali kode sumber (`AB-`, `ABR-`, `ABD-`); baris `UNKNOWN` menjamin relasi fact selalu berpasangan |
 
 ## 2. Menjalankan
 
@@ -174,7 +174,7 @@ Prinsip model staging (`dbt/models/staging/<sumber>/`, makro `dbt/macros/raw_kol
 
 - **Mengikuti berkas mapping, tidak menebak.** Field yang kolomnya belum dikirim API menjadi `NULL` dan
   terisi otomatis begitu kolomnya muncul di `raw_table_`. Nama kolom yang berbeda ditangani sebagai kandidat
-  eksplisit (mis. `employee_status`, `nik_new`, salah ketik API `id_emloyee`).
+  eksplisit (mis. `employment_status`, yang di API Angkasa Biru bernama `employee_status`).
 - **Konversi tipe aman**: tanggal/angka tidak valid menjadi `NULL`; stempel waktu ISO UTC dikonversi ke
   tanggal WIB; tanggal placeholder ≤ 1900 menjadi `NULL`.
 - **Kunci pegawai `id_employee`** buatan DWH, VARCHAR 8 digit: awalan perusahaan (Angkasa Biru `10`, Angkasa Biru Retail `20`, Angkasa Biru Destination `30`) +
@@ -228,14 +228,15 @@ Star schema gabungan di Data Hub, sesuai katalog BRD 6.2: **3 fact + 10 dimensi*
 
 ![ERD gold: 3 fact dan 10 dimensi](docs/img/erd-gold.png)
 
-- **Gold tidak dipisah per perusahaan**: fact membawa `company_key`; kunci unit/posisi diawali `AB-`/`ABR-`.
-- **Varian bawaan** (`is_default_variant`): master posisi Angkasa Biru Retail tanpa varian dibuatkan satu varian, karena
-  riwayat posisinya merujuk kode master.
+- **Gold tidak dipisah per perusahaan**: fact membawa `company_key`; kunci unit/posisi diawali `AB-`/`ABR-`/`ABD-`.
+- **Varian bawaan** (`is_default_variant`): master posisi yang tidak punya varian di sumber dibuatkan satu varian
+  berkode sama, supaya pegawainya tetap tersambung ke posisi. Dengan data mock saat ini setiap master sudah punya
+  varian, jadi jumlah varian bawaan 0 di ketiga perusahaan.
 - **Riwayat fact dipertahankan**: `fact_employee_snapshot` per tanggal (run di tanggal yang sama menimpa
   baris tanggal itu saja), `fact_talent_analytics` per periode semester (`period_key`, mis. `2026-S2`).
 - **EQS dan 9-Box dihitung DWH** (lampiran katalog 7.1–7.2), dihidupkan kembali 15 November 2026 setelah
   masukannya dilengkapi instance mock. Komponen EQS: kinerja 25% (rata-rata 3 tahun, dinormalkan per
-  sumber: AP skala 0–120, Angkasa Biru Retail 0–5), kompetensi/job fit 20%, pengalaman 15% (masa kerja di job family
+  sumber: Angkasa Biru skala 0–120, Angkasa Biru Retail 0–5, Angkasa Biru Destination 0–100), kompetensi/job fit 20%, pengalaman 15% (masa kerja di job family
   yang sama, 10 tahun = 100), aspirasi 30% (terisi sejak 21 November 2026 dari `career_aspiration` Angkasa Biru
   TMS: komposit empat sumber aspirasi berbobot individual 20, supervisor 20, job holder 30, unit 30 —
   dijumlahkan per posisi target, lalu diambil target bernilai tertinggi; pegawai tanpa aspirasi = 0),
@@ -270,7 +271,7 @@ dan tiga dashboard di koleksi *Angkasa Biru Data Hub*. Kartu yang dihapus dari `
 | Gold · Organisasi & Posisi | Unit organisasi per level, posisi master/varian, unit dengan pegawai terbanyak |
 | Gold · Talenta | Analitik `fact_talent_analytics` periode berjalan: EQS (rata-rata, distribusi, per band, top talent vs lainnya), rata-rata komponen EQS, kisi 9-Box beserta komposisi klaster per perusahaan; Talent Mobility (`fact_talent_mobility`): jumlah, rute asal → sekarang, rekap masuk/keluar per perusahaan |
 
-Keduanya punya filter Perusahaan dan membaca snapshot terakhir. Perbandingan antarperusahaan memakai persen
+Ketiganya punya filter Perusahaan dan membaca snapshot terakhir. Perbandingan antarperusahaan memakai persen
 (ukurannya berbeda jauh). Seluruh nama pegawai di `gold.dim_employee` adalah data sintetis, bukan orang
 sungguhan.
 
@@ -311,9 +312,10 @@ dan tambahkan blok `dbt:` di YAML sumber; (4) untuk gold: daftarkan di `vars.gol
 
 ## 7. Pengujian dan saat ada masalah
 
-`make test` menjalankan ±340 pemeriksaan pytest terhadap data terpasang (butuh stack hidup). dbt juga
-menguji dirinya saat `transform_silver`/`build_gold`: uji kunci (`unique`, `not_null`) menggagalkan run,
-uji relasi/nilai berstatus WARN. Dengan data sintetis yang konsisten penuh, kondisi normalnya 0 WARN
+`make test` menjalankan ±160 pemeriksaan pytest terhadap data terpasang (butuh stack hidup); bila
+`tests/test_metabase.py` yang hanya lokal ikut ada, jumlahnya ±340. dbt juga menguji dirinya saat
+`transform_silver`/`build_gold` (±150 uji di DWH, ±55 di gold): uji kunci (`unique`, `not_null`) menggagalkan run.
+Uji relasi dan daftar nilai berstatus WARN di silver, sedangkan di gold uji relasi fact ke dimensi ikut menggagalkan run. Dengan data sintetis yang konsisten penuh, kondisi normalnya 0 WARN
 (saat memakai API asli dulu ada 4-5 WARN bawaan kualitas sumber).
 
 ### Penanganan error

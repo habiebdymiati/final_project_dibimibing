@@ -101,5 +101,5 @@
   <text x="900" y="386" class="alat">Docker Compose</text>
   <text x="900" y="406" class="ket">13 layanan satu perintah</text>
   <text x="1105" y="386" class="alat">pytest + dbt test</text>
-  <text x="1105" y="406" class="ket">±550 pemeriksaan</text>
+  <text x="1105" y="406" class="ket">±360 pemeriksaan</text>
 </svg>

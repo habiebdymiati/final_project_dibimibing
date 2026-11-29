@@ -14,7 +14,7 @@ flowchart TB
     B4["<b>transform_silver</b><br/>Berkas CSV di data/ ada?<br/>Cari ERROR atau FAIL<br/>di log dbt, abaikan SKIP"]:::cek
     B5["<b>build_gold</b><br/>Silver terisi? Koneksi ke DWH?<br/>Tes relasi di log dbt?<br/>Antre flock lebih 30 menit?"]:::cek
     PERBAIKI["<b>Perbaiki penyebabnya, lalu Clear task merah dengan opsi Downstream.</b><br/>Tahap sesudahnya ikut berjalan sampai gold."]:::ok
-    L["<b>Semua hijau tetapi data salah: telusuri mundur</b><br/>gold, fdw_silver, silver, staging, raw_table, _ingestion_log, lalu API.<br/>Lapisan paling awal yang nilainya sudah salah menunjukkan penyebabnya.<br/>Bandingkan juga dengan angka acuan di bagian 5."]:::ok
+    L["<b>Semua hijau tetapi data salah: telusuri mundur</b><br/>gold, fdw_silver, silver, staging, raw_table, _ingestion_log, lalu API.<br/>Lapisan paling awal yang nilainya sudah salah menunjukkan penyebabnya.<br/>Bandingkan juga dengan angka di dashboard Metabase (bagian 5)."]:::ok
 
     M --> Q1
     Q1 -->|"tidak"| A1

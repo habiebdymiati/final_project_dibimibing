@@ -12,7 +12,7 @@ flowchart TB
     subgraph T2["TAHAP 2: extract_api"]
         direction LR
         A2["<div style='width:360px;white-space:normal'><b>Yang dilakukan</b><br/>Menarik tiap endpoint API dan menyimpannya apa adanya sebagai satu file JSON per endpoint di MinIO; dicatat 'extracted' di _ingestion_log. Belum menyentuh tabel raw.<br/><i>ingestion/run_ingest.py, connectors.py, storage.py, sources/&lt;sumber&gt;.yaml</i></div>"]:::kerja
-        H2["<div style='width:220px;white-space:normal'><b>Hasil</b><br/>Arsip batch di MinIO.<br/>Normal: Angkasa Biru ±35 menit, Angkasa Biru Retail ±3 menit.</div>"]:::hasil
+        H2["<div style='width:220px;white-space:normal'><b>Hasil</b><br/>Arsip batch di MinIO.<br/>Normal (lewat mock): Angkasa Biru ±2–3 menit, sumber lain kurang dari 1 menit.</div>"]:::hasil
         C2["<div style='width:370px;white-space:normal'><b>Bila gagal, cek</b><br/>Kolom error di _ingestion_log: endpoint mana yang gagal?<br/>HTTP 522, 5xx, timeout: server API, biasanya sementara.<br/>HTTP 401, 403: kredensial API di .env.</div>"]:::cek
         A2 --> H2 -.-> C2
     end
@@ -20,7 +20,7 @@ flowchart TB
     subgraph T2B["TAHAP 3: load_raw"]
         direction LR
         A2B["<div style='width:360px;white-space:normal'><b>Yang dilakukan</b><br/>Membaca kembali file batch run ini dari MinIO lalu memuatnya ke raw_&lt;sumber&gt; (JSONB); status di _ingestion_log menjadi 'success'. Tidak menyentuh API: isi Postgres selalu persis isi arsip.<br/><i>ingestion/run_ingest.py, storage.py</i></div>"]:::kerja
-        H2B["<div style='width:220px;white-space:normal'><b>Hasil</b><br/>raw_&lt;sumber&gt;.<br/>Normal: Angkasa Biru ±3 menit, Angkasa Biru Retail kurang dari 1 menit.</div>"]:::hasil
+        H2B["<div style='width:220px;white-space:normal'><b>Hasil</b><br/>raw_&lt;sumber&gt;.<br/>Normal: Angkasa Biru ±1 menit, sumber lain kurang dari 1 menit.</div>"]:::hasil
         C2B["<div style='width:370px;white-space:normal'><b>Bila gagal, cek</b><br/>Status 'load_failed' dan kolom error di _ingestion_log.<br/>Arsipnya masih ada? (konsol MinIO, jalur di archive_path)<br/>MinIO atau Postgres DWH mati? make ps.</div>"]:::cek
         A2B --> H2B -.-> C2B
     end
@@ -36,7 +36,7 @@ flowchart TB
     subgraph T4["TAHAP 5: transform_silver"]
         direction LR
         A4["<div style='width:360px;white-space:normal'><b>Yang dilakukan</b><br/>Memuat CSV ke reference_&lt;sumber&gt;, lalu dbt build --target dwh: seed, registry, staging, silver, dan tes.<br/><i>ingestion/load_reference.py, dbt/models/{staging,registry,silver}, dbt/seeds, dbt/macros</i></div>"]:::kerja
-        H4["<div style='width:220px;white-space:normal'><b>Hasil</b><br/>silver_&lt;sumber&gt;.<br/>Normal: sekitar 1 menit. WARN biasa: Angkasa Biru 2, Angkasa Biru Retail 2.</div>"]:::hasil
+        H4["<div style='width:220px;white-space:normal'><b>Hasil</b><br/>silver_&lt;sumber&gt;.<br/>Normal: sekitar 1 menit, 0 WARN.</div>"]:::hasil
         C4["<div style='width:370px;white-space:normal'><b>Bila gagal, cek</b><br/>FileNotFoundError: berkas CSV di data/ tidak ada.<br/>Baris ERROR atau FAIL di log dbt; yang SKIP hanya korban.<br/>Tes unique, not_null gagal: data kembar atau kosong dari API.</div>"]:::cek
         A4 --> H4 -.-> C4
     end

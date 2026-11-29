@@ -1,14 +1,14 @@
 flowchart TB
     subgraph SUMBER["SUMBER DATA"]
-        API1["<b>Mock API Angkasa Biru</b><br/>tiruan HRIS AB: 29 endpoint, login bearer<br/>fixture sample + pelengkap data"]:::api
-        API2["<b>Mock API Angkasa Biru Retail</b><br/>tiruan HRIS ABR: 39 endpoint, api_key<br/>fixture sample + pelengkap data"]:::api
+        API1["<b>Mock API Angkasa Biru</b><br/>tiruan HRIS AB: 29 endpoint, login bearer<br/>data sintetis penuh"]:::api
+        API2["<b>Mock API Angkasa Biru Retail</b><br/>tiruan HRIS ABR: 39 endpoint, api_key<br/>data sintetis penuh"]:::api
         API3["<b>Mock API Angkasa Biru Destination</b><br/>tiruan HRIS ABD: 29 endpoint, bearer statis<br/>data sintetis penuh"]:::api
         API4["<b>Mock API Angkasa Biru LMS</b><br/>sistem grup: learning agility<br/>1 endpoint, x-api-key"]:::api
         API5["<b>Mock API Angkasa Biru TMS</b><br/>sistem grup: aspirasi karier<br/>1 endpoint, x-api-key"]:::api
     end
     CSV["<b>Berkas CSV referensi (lokal, tidak masuk git)</b><br/>data/refrence/<br/>TMT karyawan, nominatif, master data"]:::lokal
 
-    MINIO["<b>MinIO: arsip mentah, sumber muat ke Postgres</b><br/>bucket angkasabiru-raw, angkasabiruretail-raw<br/>satu file JSON per endpoint per batch:<br/>raw/#lt;sumber#gt;/#lt;endpoint#gt;/dt=#lt;tanggal#gt;/#lt;batch#gt;.json"]:::arsip
+    MINIO["<b>MinIO: arsip mentah, sumber muat ke Postgres</b><br/>satu bucket per sumber (#lt;sumber#gt;-raw, lima bucket)<br/>satu file JSON per endpoint per batch:<br/>raw/#lt;sumber#gt;/#lt;endpoint#gt;/dt=#lt;tanggal#gt;/#lt;batch#gt;.json"]:::arsip
 
     subgraph DWH["POSTGRES DWH (angkasabiru_dwh, port 5433)"]
         RAW["<b>raw_#lt;sumber#gt;</b><br/>payload JSONB per endpoint + _ingestion_log<br/>persis isi arsip MinIO; 7 batch sukses terakhir"]:::raw
@@ -26,7 +26,7 @@ flowchart TB
         GOLD["<b>gold</b> (tabel)<br/>10 dim_* dan 3 fact_*, gabungan semua perusahaan"]:::gold
     end
 
-    MB["<b>Metabase</b> (bi/ lokal, tidak masuk git)<br/>2 dashboard, role read-only, hanya baca schema gold"]:::lokal
+    MB["<b>Metabase</b> (bi/ lokal, tidak masuk git)<br/>3 dashboard, role read-only, hanya baca schema gold"]:::lokal
 
     API1 -->|"extract_api"| MINIO
     API2 -->|"extract_api"| MINIO

@@ -90,6 +90,17 @@ def test_tipe_posisi_terisi_untuk_semua_master(datahub):
         <= {"Struktural", "Fungsional", "Pelaksana", "Kontrak", "Penugasan"}
 
 
+def test_metrik_keberhasilan_terukur_dan_tercapai(datahub):
+    """Lima metrik keberhasilan proyek dihitung dbt di gold_monitor (bukan diketik): semuanya ada dan mencapai target."""
+    if not scalar(datahub, "select count(*) from information_schema.tables where table_schema = 'gold_monitor'"):
+        pytest.skip("schema gold_monitor belum dibangun (jalankan `make gold`)")
+    baris = query(datahub, "select urutan, metrik, hasil, tercapai from gold_monitor.monitor_metrik_keberhasilan order by 1")
+    assert [b[0] for b in baris] == [1, 2, 3, 4, 5]
+    assert [b for b in baris if not b[3]] == [], "metrik yang belum mencapai target"
+    assert scalar(datahub, "select coalesce(sum(abs(selisih)), -1) from gold_monitor.monitor_rekonsiliasi") == 0
+    assert scalar(datahub, "select count(*) from gold_monitor.monitor_cakupan_label where baris_sesuai > baris_terisi") == 0
+
+
 def test_umur_wajar(datahub):
     """Tanggal lahir placeholder (1900 ke bawah) tidak boleh menghasilkan umur tidak masuk akal."""
     assert scalar(datahub, "select coalesce(max(age), 0) from gold.dim_employee") < 100

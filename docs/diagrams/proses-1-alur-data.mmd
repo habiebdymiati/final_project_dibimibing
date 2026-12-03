@@ -26,7 +26,7 @@ flowchart TB
         GOLD["<b>gold</b> (tabel)<br/>10 dim_* dan 3 fact_*, gabungan semua perusahaan"]:::gold
     end
 
-    MB["<b>Metabase</b> (bi/ lokal, tidak masuk git)<br/>3 dashboard, role read-only, hanya baca schema gold"]:::lokal
+    MB["<b>Metabase</b> (bi/ lokal, tidak masuk git)<br/>4 dashboard, role read-only, hanya baca schema gold dan gold_monitor"]:::lokal
 
     API1 -->|"extract_api"| MINIO
     API2 -->|"extract_api"| MINIO

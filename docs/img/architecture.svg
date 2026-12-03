@@ -77,8 +77,8 @@
   <text x="1146" y="92" class="tahap">VISUALISASI</text>
   <rect x="1146" y="190" width="104" height="112" class="kotak" rx="10"/>
   <text x="1160" y="216" class="judul">Metabase</text>
-  <text x="1160" y="236" class="ket">3 dashboard</text>
-  <text x="1160" y="251" class="ket">42 kartu</text>
+  <text x="1160" y="236" class="ket">4 dashboard</text>
+  <text x="1160" y="251" class="ket">54 kartu</text>
   <text x="1160" y="266" class="ket">role read-only</text>
 
   <!-- alur -->

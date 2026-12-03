@@ -85,3 +85,24 @@ models:
           - accepted_values: {values: ['AB', 'ABR', 'ABD']}
       - {name: new_nip, tests: [not_null]}
       - {name: old_nip, tests: [not_null]}
+
+  # ---- gold_monitor: hasil ukur metrik keberhasilan proyek (di luar star schema; dibaca dashboard Metabase)
+  - name: monitor_cakupan_label
+    description: Per perusahaan dan atribut berdaftar nilai baku, jumlah baris silver terisi dan yang nilainya ada di daftar baku.
+    columns:
+      - {name: company_code, tests: [not_null]}
+      - {name: atribut, tests: [not_null]}
+  - name: monitor_konsistensi_struktur
+    description: Per kolom silver, apakah kolom itu ada di semua perusahaan dengan tipe data yang sama.
+    columns:
+      - {name: konsisten, tests: [not_null]}
+  - name: monitor_rekonsiliasi
+    description: Per perusahaan, pegawai aktif di silver dibanding baris fact_employee_snapshot pada snapshot terakhir.
+    columns:
+      - {name: company_code, tests: [unique, not_null]}
+      - {name: selisih, tests: [not_null]}
+  - name: monitor_metrik_keberhasilan
+    description: Lima metrik keberhasilan proyek dengan target dan hasil terukur pada run terakhir; satu baris per metrik.
+    columns:
+      - {name: urutan, tests: [unique, not_null]}
+      - {name: tercapai, tests: [not_null]}

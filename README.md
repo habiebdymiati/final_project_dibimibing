@@ -24,7 +24,7 @@ Label pada panah adalah nama task Airflow yang mengerjakannya. Kotak bergaris pu
 | MinIO | konsol http://localhost:9001, API port 9000 | Arsip JSON mentah; satu-satunya sumber muat ke Postgres |
 | Postgres DWH | `localhost:5433`, db `angkasabiru_dwh`, user `dwh` | Layer raw, raw_table, reference, seed, registry, staging, silver |
 | Postgres Data Hub | `localhost:5434`, db `angkasabiru_datahub`, user `datahub` | Layer gold (star schema) |
-| Metabase | http://localhost:3000 (`METABASE_PORT`), koleksi *Angkasa Biru Data Hub* | 3 dashboard; role read-only, hanya membaca schema `gold` |
+| Metabase | http://localhost:3000 (`METABASE_PORT`), koleksi *Angkasa Biru Data Hub* | 4 dashboard; role read-only, hanya membaca schema `gold` dan `gold_monitor` |
 | Mock Angkasa Biru | `http://mock-angkasabiru:8000` (host: `localhost:8101`) | Instance API tiruan HRIS Angkasa Biru: bearer login + paginasi; sumber data pipeline |
 | Mock Angkasa Biru Retail | `http://mock-angkasabiruretail:8000` (host: `localhost:8102`) | Instance API tiruan HRIS Angkasa Biru Retail: header `api_key`/`x-api-key`; sumber data pipeline |
 | Mock Angkasa Biru Destination | `http://mock-abdestination:8000` (host: `localhost:8103`) | Instance API tiruan HRIS Angkasa Biru Destination: bearer token statis, paginasi `page`/`per_page`; sumber data pipeline |
@@ -49,6 +49,8 @@ Airflow dan Metabase tidak dibuka ke host.
 | `silver_<sumber>` | DWH | `transform_silver` | 18 tabel per perusahaan (17 entitas katalog BRD + top_talent), **hanya field yang dibaca gold**, sudah diharmonisasi; nama schema dan tabel berakhiran pemilik datanya |
 | `fdw_silver_<sumber>` | Data Hub | `build_gold` | Foreign table cermin silver (tanpa salinan); dibuat ulang tiap run oleh `ingestion/fdw_silver.py` |
 | `gold` | Data Hub | `build_gold` | Star schema gabungan semua perusahaan: 3 fact + 10 dimensi (katalog BRD 6.2); kunci diawali kode sumber (`AB-`, `ABR-`, `ABD-`); baris `UNKNOWN` menjamin relasi fact selalu berpasangan |
+
+| `gold_monitor` | Data Hub | `build_gold` | Hasil ukur lima metrik keberhasilan proyek (`monitor_*`), dihitung ulang tiap run dari silver dan gold; di luar star schema |
 
 ## 2. Menjalankan
 
@@ -263,15 +265,16 @@ Sumber baru ikut masuk gold dengan menambahkannya di `vars.gold_sources` (`dbt/d
 ## 5. Dashboard Metabase
 
 `make dashboard` (idempoten; memakai `bi/` yang **hanya lokal**) membuat role read-only, koneksi database,
-dan tiga dashboard di koleksi *Angkasa Biru Data Hub*. Kartu yang dihapus dari `bi/dashboards.py` ikut diarsipkan.
+dan empat dashboard di koleksi *Angkasa Biru Data Hub*. Kartu yang dihapus dari `bi/dashboards.py` ikut diarsipkan.
 
 | Dashboard | Isi |
 |---|---|
 | Gold · Tenaga Kerja | Profil pegawai aktif: jenjang, top talent, umur, masa kerja, kontrak, sebaran organisasi, kelengkapan data per perusahaan |
 | Gold · Organisasi & Posisi | Unit organisasi per level, posisi master/varian, unit dengan pegawai terbanyak |
 | Gold · Talenta | Analitik `fact_talent_analytics` periode berjalan: EQS (rata-rata, distribusi, per band, top talent vs lainnya), rata-rata komponen EQS, kisi 9-Box beserta komposisi klaster per perusahaan; Talent Mobility (`fact_talent_mobility`): jumlah, rute asal → sekarang, rekap masuk/keluar per perusahaan |
+| Gold · Metrik Keberhasilan | Lima metrik keberhasilan proyek dari `gold_monitor`: target dan hasil terukur (cakupan pemetaan label ≥ 99%, konsistensi lintas perusahaan 100%, cakupan sumber 3 dari 3, rekonsiliasi silver–gold 0, efisiensi pelaporan 1 query), beserta rincian per atribut dan per perusahaan |
 
-Ketiganya punya filter Perusahaan dan membaca snapshot terakhir. Perbandingan antarperusahaan memakai persen
+Keempatnya punya filter Perusahaan dan membaca snapshot terakhir. Perbandingan antarperusahaan memakai persen
 (ukurannya berbeda jauh). Seluruh nama pegawai di `gold.dim_employee` adalah data sintetis, bukan orang
 sungguhan.
 
@@ -314,7 +317,7 @@ dan tambahkan blok `dbt:` di YAML sumber; (4) untuk gold: daftarkan di `vars.gol
 
 `make test` menjalankan ±160 pemeriksaan pytest terhadap data terpasang (butuh stack hidup); bila
 `tests/test_metabase.py` yang hanya lokal ikut ada, jumlahnya ±340. dbt juga menguji dirinya saat
-`transform_silver`/`build_gold` (±150 uji di DWH, ±55 di gold): uji kunci (`unique`, `not_null`) menggagalkan run.
+`transform_silver`/`build_gold` (±150 uji di DWH, ±60 di gold): uji kunci (`unique`, `not_null`) menggagalkan run.
 Uji relasi dan daftar nilai berstatus WARN di silver, sedangkan di gold uji relasi fact ke dimensi ikut menggagalkan run. Dengan data sintetis yang konsisten penuh, kondisi normalnya 0 WARN
 (saat memakai API asli dulu ada 4-5 WARN bawaan kualitas sumber).
 

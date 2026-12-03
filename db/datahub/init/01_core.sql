@@ -6,3 +6,4 @@
 create schema if not exists seed_gold;
 create schema if not exists staging_gold;
 create schema if not exists gold;
+create schema if not exists gold_monitor;   -- hasil ukur metrik keberhasilan proyek (monitor_*)

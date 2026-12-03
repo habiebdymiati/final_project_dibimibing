@@ -78,6 +78,8 @@ models:
       +tags: ["gold"]
       antara:
         +schema: staging_gold
+      monitor:                          # metrik keberhasilan proyek (hasil ukur per run), di luar star schema
+        +schema: gold_monitor
 
 seeds:
   angkasabiru_harmonization:

@@ -1,10 +1,10 @@
 {#
   Mapping AB: employee_identification <- employee_identification. Hanya field yang dibaca gold yang dimuat (Data Catalogue 4.0).
     job_class    <- position_variants.job_class dari varian posisi TERAKHIR yang dimiliki pegawai (per new_nip);
-                    pegawai tanpa varian posisi memakai job_class baris riwayat posisi terakhirnya (keputusan 06 Nov 2026)
-    dt_grade_start : nilai API; bila API kosong -> tanggal mulai posisi terakhir pada riwayat posisi (keputusan 06 Nov 2026).
+                    pegawai tanpa varian posisi memakai job_class baris riwayat posisi terakhirnya
+    dt_grade_start : nilai API; bila API kosong -> tanggal mulai posisi terakhir pada riwayat posisi.
                     Pada pegawai yang nilai API-nya ada, keduanya selalu sama.
-    dt_birth     <- reference_angkasabiru.tmt_karyawan_angkasabiru.tanggal_lahir (keputusan 06 Nov 2026): API tidak
+    dt_birth     <- reference_angkasabiru.tmt_karyawan_angkasabiru.tanggal_lahir: API tidak
                     mengirim tanggal lahir. Nilai API hanya dipakai bila pegawai tidak ada di berkas referensi.
     employment_type, gender : diseragamkan ke nilai baku lewat seed map_nilai_angkasabiru.
   id_employee  : kunci pegawai DWH dari registri (sama dengan employee_profile) agar relasinya utuh.

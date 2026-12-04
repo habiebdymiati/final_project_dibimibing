@@ -3,15 +3,15 @@
     id_employee       = DWH Generate: VARCHAR 8 digit dari registri (10 + 6 digit nomor urut menurut tahun masuk / TMT karyawan)
     new_nip           : VARCHAR, apa adanya dari API (NIP adalah pengenal, bukan bilangan).
     area_name         <- NAMA area: positions.area dari varian posisi TERAKHIR pegawai (per new_nip), dicari di
-                         branches (CODE_AREA -> NAME_AREA) (keputusan 06 Nov 2026)
+                         branches (CODE_AREA -> NAME_AREA)
   employment_status : kolom di raw bernama "employee_status".
   old_nip           : apa adanya dari API (teks; di sumber berisi huruf/tanda hubung dan nol di depan).
   directorate_name, org_group_name, band_name: mapping merujuk kolom employee_profile yang belum dikirim API.
-                      Selama belum dikirim, diisi dari posisi terkini pegawai (keputusan 06 Nov 2026, rinciannya di
+                      Selama belum dikirim, diisi dari posisi terkini pegawai (rinciannya di
                       int_posisi_terkini_angkasabiru): direktorat lewat kode posisi (cadangan: nama posisi),
                       group lewat kode posisi, band dari job_class lewat tangga band.
                       Begitu API mengirim kolomnya, nilai API yang dipakai.
-  area_name, directorate_name, org_group_name: kosong dari API -> nominatif 8 September 2026 (int_nominatif_angkasabiru).
+  area_name, directorate_name, org_group_name: kosong dari API -> nominatif (int_nominatif_angkasabiru).
 #}
 select
     {{ id_employee('angkasabiru', ab('employee_profile', 'new_nip')) }} as id_employee,

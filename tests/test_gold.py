@@ -1,7 +1,6 @@
 """Layer gold (Data Hub): star schema gabungan semua perusahaan, sesuai katalog BRD bagian 6.2
-(3 fact + 10 dimensi; EQS dan 9-Box dihidupkan lagi 15 November 2026 setelah sumber datanya
-dilengkapi instance API tiruan; fact_talent_mobility ditambah 20 November 2026; komponen Aspirasi
-EQS terisi dari Angkasa Biru TMS sejak 21 November 2026)."""
+(3 fact + 10 dimensi). EQS dan 9-Box dihitung DWH dari data yang dilengkapi instance API tiruan;
+komponen Aspirasi EQS berasal dari Angkasa Biru TMS, dan fact_talent_mobility mencatat perpindahan antar perusahaan."""
 import pytest
 
 from .conftest import query, scalar

@@ -2,7 +2,7 @@
 Generator data SINTETIS penuh untuk instance API tiruan grup Angkasa Biru: tiga HRIS perusahaan
 (Angkasa Biru, Angkasa Biru Retail, Angkasa Biru Destination) dan dua sistem grup (LMS, TMS).
 
-Sejak 15 November 2026 (keputusan penghapusan data asli): TIDAK ADA satu pun data pegawai sungguhan.
+TIDAK ADA satu pun data pegawai sungguhan.
 Seluruh nama, NIK, tanggal, dan nilai dibangkitkan deterministik (seed tetap), sehingga:
   - dua kali start menghasilkan data yang persis sama (registry id_employee stabil antar-run);
   - bentuk payload (nama kunci, format nilai, keanehan API asli seperti kolom `id_emloyee`,
@@ -124,7 +124,7 @@ def _agility(nik):
     return baris
 
 
-# --------------------------------------------------------------------- Talent Mobility (20 Nov 2026)
+# --------------------------------------------------------------------- Talent Mobility
 # Sebagian kecil pegawai PKWTT diperbantukan antar perusahaan grup. Orangnya SAMA di dua perusahaan
 # (nama, tanggal lahir, jenis kelamin, KTP, NPWP): di perusahaan ASAL berstatus diperbantukan
 # (non-aktif; tinggal record history, riwayat posisinya ditutup pada tanggal pindah), di perusahaan
@@ -995,7 +995,7 @@ def bangun_tms() -> dict:
 
 
 def _jamin_lengkap(profil, kunci, identifikasi, kunci_id, riwayat, kunci_riwayat, sumber):
-    """Jaminan placeholder (16 Nov 2026): setiap pegawai punya jenis kelamin dan >= 1 riwayat posisi,
+    """Jaminan placeholder: setiap pegawai punya jenis kelamin dan >= 1 riwayat posisi,
     sehingga tidak ada status 'tidak diketahui' di hilir. Gagal keras bila generator melanggarnya."""
     gender = {b[kunci_id]: b.get("gender") for b in identifikasi}
     punya_riwayat = {b[kunci_riwayat] for b in riwayat}

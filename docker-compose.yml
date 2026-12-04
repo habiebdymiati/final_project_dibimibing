@@ -274,7 +274,7 @@ services:
     command: ["bash"]
     working_dir: /opt/airflow/project
 
-  # Instance API tiruan (mock): sejak 15 November 2026 menjadi sumber data pipeline.
+  # Instance API tiruan (mock): sumber data pipeline.
   # Data SINTETIS penuh, dibangkitkan deterministik oleh mock_api/bangun_data.py
   # (tidak ada data pegawai sungguhan).
   mock-angkasabiru:

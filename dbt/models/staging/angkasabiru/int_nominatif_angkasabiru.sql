@@ -1,6 +1,6 @@
 {#
-  Nominatif pegawai Angkasa Biru: berkas "Data Pegawai 08092026 - Nominatif.csv" (keadaan 8 September 2026), satu baris per NIP.
-  Bersifat history. HANYA mengisi yang kosong dari API, karena data API lebih baru (keputusan 07 November 2026).
+  Nominatif pegawai Angkasa Biru: berkas "Data Pegawai 08092026 - Nominatif.csv", satu baris per NIP.
+  Bersifat history. HANYA mengisi yang kosong dari API, karena data API lebih baru.
   Prioritasnya diterapkan di int_posisi_terkini_angkasabiru, bukan di sini.
 
     area, area_name   : Area berisi kode bandara (CGK, HO, REG1) -> branches.NAME_ALIAS -> CODE_AREA, NAME_AREA.

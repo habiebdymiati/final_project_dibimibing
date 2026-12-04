@@ -5,7 +5,7 @@ import pytest
 from .conftest import query, scalar
 
 ENTITAS = {
-    # 18 entitas yang dibutuhkan gold (Data Catalogue 4.0); tujuh entitas lain dipangkas dari silver 29 November 2026
+    # 18 entitas yang dibutuhkan gold (Data Catalogue 4.0); tujuh entitas lain tidak dibangun di silver
     "company", "org_unit", "position_master", "position_variant", "band",
     "job_family", "job_function", "employee_profile", "employee_identification",
     "employee_contract", "employee_position_history",

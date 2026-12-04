@@ -117,8 +117,8 @@ Tiga lapis percobaan ulang:
 
 **Mode sumber** (`<SUMBER>_SOURCE_MODE` di `.env`, satu per sumber: `ANGKASABIRU_`, `ANGKASABIRURETAIL_`,
 `ABDESTINATION_`, `LMS_`, `TMS_`): `live` menarik lewat HTTP
-dari `*_API_BASE_URL` — sejak 15 November 2026 URL ini menunjuk instance mock; ganti ke URL asli (tersimpan
-sebagai komentar di `.env`) untuk kembali ke API produksi. `sample` membaca fixture offline
+dari `*_API_BASE_URL`, yang secara bawaan menunjuk instance mock; ganti ke URL asli (tersimpan
+sebagai komentar di `.env`) untuk memakai API produksi. `sample` membaca fixture offline
 `data/sample/<sumber>/*.json` langsung tanpa HTTP (PII, di luar git; segarkan dengan `make sample-refresh`) —
 tanpa pelengkap data mock. Endpoint `optional: true` yang 404 diarsipkan dan dimuat kosong, bukan kegagalan.
 
@@ -160,7 +160,7 @@ tidak menghapus isi sebelumnya. Backfill manual: `make flatten SOURCE=<sumber>`.
 
 ### 4.2 Layer silver
 
-Silver hanya memuat **yang dibutuhkan gold** (dipangkas 29 November 2026 mengikuti Data Catalogue 4.0): 18 tabel
+Silver hanya memuat **yang dibutuhkan gold** (mengikuti Data Catalogue 4.0): 18 tabel
 per perusahaan — 17 entitas katalog BRD + `top_talent` — dengan 78 field yang benar-benar dibaca model gold,
 ditambah empat kolom teknis. Tujuh entitas yang tidak dibaca gold tidak lagi dibangun (`employee_address`,
 `employee_family_member`, `employee_assignment_history`, `employee_leave_history`, `employee_education_history`,
@@ -207,7 +207,7 @@ dan bernilai baku sama. Pemetaan nilai di seed `map_nilai_<sumber>.csv` (makro `
 lolos apa adanya dan muncul sebagai WARN `accepted_values` — tinggal tambah barisnya. Format: penanda kosong
 (`-`, `null`, `n/a`, …) → NULL; nama huruf besar.
 
-**Band selaras lintas perusahaan** (sejak 09 November 2026) dari rentang `job_class` (seed `ref_band_<sumber>`):
+**Band selaras lintas perusahaan** dari rentang `job_class` (seed `ref_band_<sumber>`):
 
 | Band | Angkasa Biru | Angkasa Biru Retail | Angkasa Biru Destination | Kategori |
 |---|---|---|---|---|
@@ -216,7 +216,7 @@ lolos apa adanya dan muncul sebagai WARN `accepted_values` — tinggal tambah ba
 | Band 3 (BOD-3) | 14–15 | 12–13 | 12–13 | Managerial |
 | Band 4 (BOD-4) | 7–13 | 7–11 | 7–11 | Operational |
 
-Nama band kini sama antar perusahaan, jadi rujukan ke band selalu memakai pasangan (sumber, nama band).
+Nama band sama antar perusahaan, jadi rujukan ke band selalu memakai pasangan (sumber, nama band).
 
 **Top talent**: `silver_<sumber>.top_talent_<sumber>` (bukan entitas katalog) dari kolom `Top Talent`
 master data — `Ya` = true; `Tidak`, kosong, atau tidak terdaftar = false. Bukan dihitung DWH.
@@ -236,18 +236,18 @@ Star schema gabungan di Data Hub, sesuai katalog BRD 6.2: **3 fact + 10 dimensi*
   varian, jadi jumlah varian bawaan 0 di ketiga perusahaan.
 - **Riwayat fact dipertahankan**: `fact_employee_snapshot` per tanggal (run di tanggal yang sama menimpa
   baris tanggal itu saja), `fact_talent_analytics` per periode semester (`period_key`, mis. `2026-S2`).
-- **EQS dan 9-Box dihitung DWH** (lampiran katalog 7.1–7.2), dihidupkan kembali 15 November 2026 setelah
-  masukannya dilengkapi instance mock. Komponen EQS: kinerja 25% (rata-rata 3 tahun, dinormalkan per
+- **EQS dan 9-Box dihitung DWH** (lampiran katalog 7.1–7.2); masukan yang tidak ada di API asli
+  dilengkapi instance mock. Komponen EQS: kinerja 25% (rata-rata 3 tahun, dinormalkan per
   sumber: Angkasa Biru skala 0–120, Angkasa Biru Retail 0–5, Angkasa Biru Destination 0–100), kompetensi/job fit 20%, pengalaman 15% (masa kerja di job family
-  yang sama, 10 tahun = 100), aspirasi 30% (terisi sejak 21 November 2026 dari `career_aspiration` Angkasa Biru
+  yang sama, 10 tahun = 100), aspirasi 30% (dari `career_aspiration` Angkasa Biru
   TMS: komposit empat sumber aspirasi berbobot individual 20, supervisor 20, job holder 30, unit 30 —
   dijumlahkan per posisi target, lalu diambil target bernilai tertinggi; pegawai tanpa aspirasi = 0),
   pelatihan 10% (completion rate pelatihan wajib), rekam jejak 5% (0 bila ada disiplin aktif).
-  Keenam komponen kini terisi; `eqs_score` = rata-rata tertimbang komponen yang tersedia (bobot dinormalkan
+  Keenam komponen terisi; `eqs_score` = rata-rata tertimbang komponen yang tersedia (bobot dinormalkan
   ulang bila ada yang kosong). Sumbu 9-Box:
   performance = 95% kinerja + 5% rekam jejak; capacity = 80% job fit + 20% learning agility; tingkat
   < 60 Low, 60–79 Medium, ≥ 80 High; tanpa data masuk `nine_box_key` 0 (Unclassified).
-- `fact_employee_snapshot` kini juga membawa `job_fit_score`, `learning_agility_score`, dan
+- `fact_employee_snapshot` juga membawa `job_fit_score`, `learning_agility_score`, dan
   `is_mandatory_training_complete` (katalog BRD 6.2).
 - **Talent Mobility: satu orang, satu `id_employee`.** Pegawai yang diperbantukan ke perusahaan lain mendapat
   `new_nip` baru di perusahaan tujuan, `old_nip`-nya berisi `new_nip` di perusahaan asal, dan `id_employee`-nya
@@ -318,8 +318,8 @@ dan tambahkan blok `dbt:` di YAML sumber; (4) untuk gold: daftarkan di `vars.gol
 `make test` menjalankan ±160 pemeriksaan pytest terhadap data terpasang (butuh stack hidup); bila
 `tests/test_metabase.py` yang hanya lokal ikut ada, jumlahnya ±340. dbt juga menguji dirinya saat
 `transform_silver`/`build_gold` (±150 uji di DWH, ±60 di gold): uji kunci (`unique`, `not_null`) menggagalkan run.
-Uji relasi dan daftar nilai berstatus WARN di silver, sedangkan di gold uji relasi fact ke dimensi ikut menggagalkan run. Dengan data sintetis yang konsisten penuh, kondisi normalnya 0 WARN
-(saat memakai API asli dulu ada 4-5 WARN bawaan kualitas sumber).
+Uji relasi dan daftar nilai berstatus WARN di silver, sedangkan di gold uji relasi fact ke dimensi ikut menggagalkan run. Dengan data sintetis yang konsisten penuh, kondisi normalnya 0 WARN;
+dengan API asli wajar muncul beberapa WARN bawaan kualitas sumber.
 
 ### Penanganan error
 

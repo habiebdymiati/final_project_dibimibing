@@ -4,7 +4,7 @@
   Dua "baris terkini" dipakai:
     (a) baris riwayat TERAKHIR (dt_position_start terbesar)                       -> tanggal mulai posisi, job_class riwayat, nama posisi
     (b) baris riwayat terakhir yang fk_position_variant_id-nya ADA di position_variants  -> varian posisi terakhir pegawai
-  Sekitar separuh pegawai tidak punya (b): baris terakhir mereka (2 Juli 2025) tidak menyebut varian posisi dan
+  Sekitar separuh pegawai tidak punya (b): baris terakhir mereka tidak menyebut varian posisi dan
   baris lamanya memakai kode format lama yang tidak ada di master. Untuk mereka dipakai aturan cadangan di bawah.
 
   Dari varian posisi (b), atribut posisi dicapai lewat rantai master:
@@ -13,7 +13,7 @@
   Rantai master ini lengkap (10.695 varian -> 10.695 master -> 10.695 posisi); yang membatasi cakupan adalah
   langkah pegawai -> varian posisi, bukan rantainya.
 
-  Kolom dan aturannya (keputusan 06 November 2026):
+  Kolom dan aturannya:
     job_class        = position_variants.job_class dari (b); bila pegawai tidak punya (b) -> job_class baris (a).
                        Pada pegawai yang punya keduanya, nilainya sama pada 95,8% (selisih hampir selalu satu tingkat).
     area             = kode area: positions.area dari (b) lewat rantai master.
@@ -35,7 +35,7 @@
     dt_position_start = tanggal mulai baris (a); dipakai sebagai cadangan dt_grade_start.
   sumber_job_class / sumber_directorate / sumber_org_group mencatat aturan mana yang mengisi tiap baris (untuk audit).
 
-  Nominatif (int_nominatif_angkasabiru, keputusan 07 November 2026): cadangan TERAKHIR, karena bersifat history dan data API lebih baru.
+  Nominatif (int_nominatif_angkasabiru): cadangan TERAKHIR, karena bersifat history dan data API lebih baru.
     area, directorate_name : diisi nominatif bila semua aturan di atas tidak menghasilkan nilai.
     org_group_name         : group dari posisi hasil pencocokan nominatif, hanya untuk pegawai tanpa (b) dan nama sama.
     fk_position_variant_id_nominatif : dipakai stg_employee_position_history_angkasabiru untuk mengisi

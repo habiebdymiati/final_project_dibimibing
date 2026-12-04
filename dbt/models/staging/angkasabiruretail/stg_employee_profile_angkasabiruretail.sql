@@ -3,14 +3,14 @@
     id_employee      = DWH Generate: VARCHAR dari registri (20 + 6 digit nomor urut menurut tanggal mulai bekerja), dicari lewat old_nip.
     old_nip          : NIP lama 7 digit (nol di depan dipertahankan); untuk pegawai Talent Mobility berisi nomor pegawai di
                        perusahaan asal (kolom raw previous_nip).
-    new_nip          : disamakan dengan NIP lama ABR (keputusan 07 Nov 2026). Kolom new_nip dari API tidak dipakai.
+    new_nip          : disamakan dengan NIP lama ABR. Kolom new_nip dari API tidak dipakai.
     area_name        <- employees.personnel_area_text (kode) dicari namanya di areas (code_area -> name_area).
     directorate_name <- employees.name_directorate;  org_group_name <- employees.name_group.
     band_name        : employees.band_name bila terisi; selama kosong diturunkan dari job_class pegawai lewat tangga band.
                        job_class di luar tangga (mis. 4B, 5) tidak punya band.
   Sambungan ke employees memakai old_nip = employees.code_member (employees memuat baris kembar identik -> disatukan).
 
-  Pegawai yang hanya ada di endpoint employees (tidak dikirim employee-profile) ikut dimuat (keputusan 07 Nov 2026), dengan padanan:
+  Pegawai yang hanya ada di endpoint employees (tidak dikirim employee-profile) ikut dimuat, dengan padanan:
     full_name <- personel_number (kolom ini berisi nama: sama dengan full_name pada semua pegawai yang ada di kedua endpoint),
     employment_status <- status_aktif, job_class <- person_grade.
   Harmonisasi: full_name huruf besar, employment_status aktif / tidak aktif.

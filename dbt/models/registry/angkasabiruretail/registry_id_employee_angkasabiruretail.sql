@@ -1,7 +1,7 @@
 {#
   REGISTRI id_employee Angkasa Biru Retail (kunci pegawai buatan DWH).
 
-  Bentuk : VARCHAR berisi 8 digit = 20 + enam digit nomor urut -> '20000001', '20000002', ... (keputusan 07 Nov 2026).
+  Bentuk : VARCHAR berisi 8 digit = 20 + enam digit nomor urut -> '20000001', '20000002', ...
            Awalan 20 membedakan Angkasa Biru Retail dari Angkasa Biru (awalan 10), jadi ID tidak bentrok.
   Kunci  : NIP lama (old_nip), karena itulah nomor yang dikenal semua endpoint Angkasa Biru Retail.
   Urutan : tanggal mulai bekerja paling awal mendapat nomor terkecil; tanggal sama diurutkan menurut NIP.

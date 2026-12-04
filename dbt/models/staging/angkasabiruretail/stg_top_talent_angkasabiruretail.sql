@@ -1,5 +1,5 @@
 {#
-  Penanda top talent Angkasa Biru Retail dari kolom "Top Talent" pada master data (keputusan 07 November 2026). Di luar Mapping Field API.
+  Penanda top talent Angkasa Biru Retail dari kolom "Top Talent" pada master data. Di luar Mapping Field API.
     id_employee   : NIK di master data 6 digit tanpa nol di depan; dikembalikan ke 7 digit seperti NIP lama, lalu dicari di registri.
     is_top_talent : 'Ya' -> true; 'Tidak' atau kosong -> false. NIK yang muncul lebih dari sekali: true bila ada yang 'Ya'.
   Hanya NIK yang dikenal registri id_employee yang diambil. Berkas referensinya sudah dibatasi pada baris perusahaan ini dan

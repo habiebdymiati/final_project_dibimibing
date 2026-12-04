@@ -35,4 +35,4 @@ sources:
       - name: master_data_angkasabiru
         description: "Master data: kolom NIK dan Top Talent, baris Angkasa Biru saja; sumber penanda top talent."
       - name: nominatif_angkasabiru
-        description: "Nominatif pegawai per 8 September 2026 (history); hanya mengisi yang kosong dari API, lihat int_nominatif_angkasabiru."
+        description: "Nominatif pegawai (history); hanya mengisi yang kosong dari API, lihat int_nominatif_angkasabiru."

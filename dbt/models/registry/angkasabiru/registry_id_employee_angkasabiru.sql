@@ -1,7 +1,7 @@
 {#
   REGISTRI id_employee Angkasa Biru (kunci pegawai buatan DWH).
 
-  Bentuk : VARCHAR berisi 8 digit = 10 + enam digit nomor urut -> '10000001', '10000002', ... (keputusan 07 Nov 2026).
+  Bentuk : VARCHAR berisi 8 digit = 10 + enam digit nomor urut -> '10000001', '10000002', ...
            Awalan 10 membedakan Angkasa Biru dari Angkasa Biru Retail (awalan 20). Nomor berikutnya SELALU dihitung dari kolom
            `urutan` (integer), bukan dari max(id_employee), karena urutan teks tidak sama dengan urutan angka.
            PERHATIAN: bentuknya sama dengan sebagian old_nip (2000xxxx), jadi jangan pernah menggabungkan id_employee

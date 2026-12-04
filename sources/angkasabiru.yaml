@@ -46,7 +46,7 @@ dbt:
 # Folder data/ tidak masuk git (data pegawai), jadi berkas ini harus disediakan di mesin yang menjalankan.
 reference_files:
   - {name: "tmt_karyawan_angkasabiru", path: "data/refrence/Data Tanggal Lahir Angkasa Biru.csv"}
-  # Nominatif 8 September 2026 (bersifat history): hanya mengisi kolom yang kosong dari API.
+  # Nominatif (bersifat history): hanya mengisi kolom yang kosong dari API.
   - {name: "nominatif_angkasabiru", path: "data/refrence/Data Pegawai 08092026 - Nominatif.csv"}
   # Master data: sumber penanda top talent. Hanya baris perusahaan ini dan kolom yang dipakai; sisanya data pribadi dan perusahaan lain.
   - {name: "master_data_angkasabiru", path: "data/refrence/master_data - emp.csv", saring: {"Kode Perusahaan": "AB"}, kolom: ["NIK", "Top Talent"]}
@@ -91,6 +91,6 @@ endpoints:
   - {name: "position_competency_requirements", path: "/getPositionCompetencyRequirement"}
   - {name: "job_families", path: "/getJobFamily"}
   - {name: "job_functions", path: "/getJobFunction"}
-  # Endpoint yang tidak ada di API asli; dilengkapi instance tiruan (mock) sejak 15 November 2026
+  # Endpoint yang tidak ada di API asli; dilengkapi instance tiruan (mock)
   - {name: "competency_assessment", path: "/getCompetencyAssessment"}  # job fit (katalog BRD 4.5)
 

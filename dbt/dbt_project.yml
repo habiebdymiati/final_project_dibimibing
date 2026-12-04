@@ -1,4 +1,4 @@
-# Transformasi raw_table_<sumber> -> silver -> gold, disusun ulang setelah reset 2026-11-06.
+# Transformasi raw_table_<sumber> -> silver -> gold.
 # Acuan struktur : data_catalogue/resume/data-catalogue-2.0-efisien-mapping-api.html
 # Acuan pemetaan : data/refrence/mapping api to <sumber>.csv (satu berkas per sumber)
 #

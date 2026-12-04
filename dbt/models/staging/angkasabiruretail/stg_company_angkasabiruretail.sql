@@ -1,6 +1,6 @@
 {#
   Mapping Angkasa Biru Retail: company. Hanya field yang dibaca gold yang dimuat (Data Catalogue 4.0).
-    id_company, company_type = DWH Generate (seed ref_company_angkasabiruretail): AB-COMP-ABR, Member (keputusan 07 Nov 2026).
+    id_company, company_type = DWH Generate (seed ref_company_angkasabiruretail): AB-COMP-ABR, Member.
     company_name <- companies (API mengirim satu baris perusahaan).
   dwh_source_system: kode sumber buatan DWH.
 #}

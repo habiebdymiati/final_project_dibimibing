@@ -20,7 +20,7 @@ docker run --rm -u "$(id -u)" -v "$PWD/docs":/data minlag/mermaid-cli \
   -p /data/diagrams/puppeteer.json -s 2 -b white
 ```
 
-Kolom pada kedua berkas diambil dari database yang berjalan (29 November 2026): `erd-silver.mmd` memuat 18 tabel
+Kolom pada kedua berkas diambil dari database yang berjalan: `erd-silver.mmd` memuat 18 tabel
 `silver_angkasabiru` (hanya field yang dibaca gold) tanpa empat kolom teknis `dwh_*` (struktur sama di ketiga perusahaan), `erd-gold.mmd` memuat
 13 tabel schema `gold` dengan relasi sesuai uji relasi di `dbt/models/gold/_gold.yml`. Bila kolom model berubah,
 sunting `.mmd`-nya lalu render ulang. `silver-sederhana.mmd` adalah versi tanpa atribut (hanya relasi).

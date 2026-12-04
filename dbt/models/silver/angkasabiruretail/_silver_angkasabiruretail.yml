@@ -22,6 +22,9 @@ models:
           - {relationships: {to: 'ref(''job_family_angkasabiruretail'')', field: id_job_family, config: {severity: warn}}}
   - name: position_variant_angkasabiruretail
     columns:
+      - name: job_class
+        tests:
+          - dalam_tangga_band: {band: ref('band_angkasabiruretail'), config: {severity: warn}}
       - {name: id_position_variant, tests: [unique, not_null]}
       - name: fk_position_master_id
         tests:
@@ -51,6 +54,9 @@ models:
       - {name: new_nip, tests: [unique, not_null]}
   - name: employee_identification_angkasabiruretail
     columns:
+      - name: job_class
+        tests:
+          - dalam_tangga_band: {band: ref('band_angkasabiruretail'), config: {severity: warn}}
       - name: gender
         tests:
           - {accepted_values: {values: [L, P], config: {severity: warn}}}

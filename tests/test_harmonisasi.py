@@ -66,6 +66,25 @@ def test_penanda_kosong_menjadi_null(dwh, sumber):
     assert scalar(dwh, "select public.bersih_teks('  a   b ')") == "a b"
 
 
+def test_job_class_dalam_rentang_band(dwh, sumber):
+    """Setiap job_class yang terisi, pada pegawai maupun varian posisi, jatuh di salah satu rentang tangga band
+    perusahaannya (seed ref_band_<sumber>). Nilai di luar tangga atau bukan angka tidak memperoleh band, jadi harus
+    diketahui: uji dbt dalam_tangga_band memberi WARN saat run, uji ini menggagalkan `make test`."""
+    for s in sumber:
+        for tabel in ("employee_identification", "position_variant"):
+            luar = query(dwh, f"""select m.job_class::text, count(*) from silver_{s}.{tabel}_{s} m
+                                  where m.job_class is not null and not exists (
+                                        select 1 from silver_{s}.band_{s} b
+                                        where case when m.job_class::text ~ '^[0-9]+$' then m.job_class::text::int end
+                                              between b.job_class_min and b.job_class_max)
+                                  group by 1 order by 1""")
+            assert luar == [], f"{s}.{tabel}: job_class di luar tangga band (nilai, baris): {luar}"
+        # pegawai yang job_class-nya di dalam tangga harus benar-benar mendapat band
+        assert scalar(dwh, f"""select count(*) from silver_{s}.employee_profile_{s} p
+                               join silver_{s}.employee_identification_{s} i on i.id_employee = p.id_employee
+                               where i.job_class is not null and p.band_name is null""") == 0, s
+
+
 def test_id_employee_8_digit_dan_tidak_bentrok_antar_sumber(dwh, sumber):
     """Kunci pegawai: VARCHAR 8 digit di semua perusahaan; awalan berbeda per perusahaan sehingga tidak pernah bentrok.
     Satu-satunya id yang muncul di dua perusahaan adalah pegawai Talent Mobility (id_employee ikut orangnya)."""

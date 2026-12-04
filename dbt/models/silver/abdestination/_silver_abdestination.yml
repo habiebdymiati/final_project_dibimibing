@@ -19,6 +19,9 @@ models:
       - {name: id_position_master, tests: [unique, not_null]}
   - name: position_variant_abdestination
     columns:
+      - name: job_class
+        tests:
+          - dalam_tangga_band: {band: ref('band_abdestination'), config: {severity: warn}}
       - {name: id_position_variant, tests: [unique, not_null]}
   - name: band_abdestination
     columns:
@@ -35,6 +38,9 @@ models:
       - {name: new_nip, tests: [unique, not_null]}
   - name: employee_identification_abdestination
     columns:
+      - name: job_class
+        tests:
+          - dalam_tangga_band: {band: ref('band_abdestination'), config: {severity: warn}}
       - {name: id_employee, tests: [unique, not_null]}
   - name: employee_contract_abdestination
     columns:

@@ -20,6 +20,9 @@ models:
       - {name: id_position_master, tests: [unique, not_null]}
   - name: position_variant_angkasabiru
     columns:
+      - name: job_class
+        tests:
+          - dalam_tangga_band: {band: ref('band_angkasabiru'), config: {severity: warn}}
       - {name: id_position_variant, tests: [unique, not_null]}
       - name: fk_position_master_id
         tests:
@@ -48,6 +51,9 @@ models:
       - {name: new_nip, tests: [unique, not_null]}
   - name: employee_identification_angkasabiru
     columns:
+      - name: job_class
+        tests:
+          - dalam_tangga_band: {band: ref('band_angkasabiru'), config: {severity: warn}}
       - name: gender
         tests:
           - {accepted_values: {values: [L, P], config: {severity: warn}}}

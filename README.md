@@ -215,7 +215,8 @@ lolos apa adanya dan muncul sebagai WARN `accepted_values` — tinggal tambah ba
 | Band 4 (BOD-4) | 7–13 | 7–11 | 7–11 | Operational |
 
 Nama band sama antar perusahaan, jadi rujukan ke band selalu memakai pasangan (sumber, nama band).
-`job_class` di luar rentang 7–23 tidak memperoleh band.
+`job_class` di luar rentang 7–23 (atau bukan angka) tidak memperoleh band; uji dbt `dalam_tangga_band` memberi WARN
+saat run dan `tests/test_harmonisasi.py` menggagalkan `make test` bila ada.
 
 **Top talent**: `silver_<sumber>.top_talent_<sumber>` (bukan entitas katalog) dari kolom `Top Talent`
 master data — `Ya` = true; `Tidak`, kosong, atau tidak terdaftar = false. Bukan dihitung DWH.
@@ -318,6 +319,72 @@ dan tambahkan blok `dbt:` di YAML sumber; (4) untuk gold: daftarkan di `vars.gol
 `tests/test_metabase.py` yang hanya lokal ikut ada, jumlahnya ±400. dbt juga menguji dirinya saat
 `transform_silver`/`build_gold` (±150 uji di DWH, ±65 di gold): uji kunci (`unique`, `not_null`) menggagalkan run.
 Uji relasi dan daftar nilai berstatus WARN di silver, sedangkan di gold uji relasi fact ke dimensi ikut menggagalkan run. Dengan data sintetis yang konsisten penuh, kondisi normalnya 0 WARN.
+
+### Daftar uji
+
+Pengujian dua lapis: **uji dbt** menempel pada model dan berjalan otomatis di setiap run pipeline, **uji pytest**
+memeriksa hasil akhir di database dan perilaku kode ingestion.
+
+**Lapis 1 — uji dbt** (`dbt/models/**/_*.yml`, `dbt/macros/uji_band.sql`):
+
+| Jenis uji | Silver (DWH) | Gold | Yang dijaga | Bila gagal |
+|---|---|---|---|---|
+| `unique` | 43 | 15 | Kunci tidak kembar: `id_employee`, `id_position_master`, `snapshot_key`, `talent_key`, `talent_mobility_key`, kunci setiap dimensi | Run gagal |
+| `not_null` | 71 | 34 | Kolom wajib terisi: kunci, `is_top_talent`, `nine_box_key`, skor asesmen | Run gagal |
+| `relationships` | 25 | 13 | Kunci asing punya pasangan: tabel anak ke `employee_profile`, varian ke master posisi dan band, fact ke dimensi | Silver: WARN · Gold: run gagal |
+| `accepted_values` | 13 | 2 | Nilai sesuai daftar baku: `gender`, `employment_type`, `employment_status`, `contract_type`, `contract_status`, `aspiration_source`, kode perusahaan | Silver: WARN · Gold: run gagal |
+| `dalam_tangga_band` | 6 | – | `job_class` pegawai dan varian posisi jatuh di rentang band perusahaannya | WARN |
+| **Jumlah** | **158** | **64** | | |
+
+**Lapis 2 — uji pytest** (`tests/`, dijalankan `make test`; angka dalam kurung = jumlah pemeriksaan):
+
+`test_ingestion.py` (48) — konektor dan alur ingestion:
+- Konfigurasi: variabel `${VAR:-bawaan}` di YAML terurai; definisi kelima sumber lengkap (29/39/29/1/1 endpoint, nama tidak kembar).
+- Bentuk respons: `_unwrap` menangani list, pembungkus `data`, pembungkus ganda, pembungkus `result`, objek tunggal, dan `{}` kosong.
+- Galat dan percobaan ulang: 5xx/522 dan koneksi putus diulang lalu menyerah setelah batasnya; 400/401/403/404 dan JSON rusak tidak diulang; 404 dilaporkan sebagai endpoint tidak ada.
+- Autentikasi: mode `live` menolak kredensial kosong dan tidak pernah jatuh ke `sample`; bearer login sekali per run, login ulang saat 401; `api_key` per endpoint mengalahkan kunci tingkat sumber.
+- Paginasi: berhenti di halaman pendek; nomor halaman bisa dikirim lewat query atau header; lokasi tidak dikenal ditolak.
+- Alur dua fase: fase extract hanya menulis arsip MinIO, fase load tidak pernah memanggil API; 404 opsional dimuat kosong; satu endpoint gagal tidak menghentikan yang lain; `--resume` terikat pada run (bukan tanggal) dan menarik ulang endpoint yang status terakhirnya gagal.
+- Hasil di database: log ingestion tanpa batch terakhir yang gagal; arsip ada di MinIO.
+- Berkas referensi: hanya baris dan kolom yang diminta yang masuk DWH; konektor CSV membaca baris dan gagal jelas bila berkas hilang.
+
+`test_raw_table.py` (23) — layer raw:
+- Setiap endpoint yang didaftarkan punya tabel di `raw_` dan `raw_table_`, termasuk yang kosong; tidak ada tabel liar.
+- Jumlah baris `raw_table_` sama dengan batch sukses terakhir, dan hanya batch itu yang tersimpan.
+- Semua kunci payload menjadi kolom; kolom yang tidak lagi dikirim sumber tetap ada dan berisi NULL.
+- Truncate + insert tidak men-drop tabel (view yang bergantung tetap utuh), idempoten, dan bila gagal isi lama tidak hilang.
+
+`test_dag.py` (7) — orkestrasi:
+- DAG terimpor tanpa galat; tepat satu DAG per `sources/*.yaml` dengan enam task berurutan, `catchup` mati, satu run aktif.
+- Kegagalan sebagian extract bisa diulang Airflow (bukan gagal permanen); percobaan ulang memakai `resume` dan `run_id` yang sama; `load_raw` hanya memakai fase load.
+
+`test_silver.py` (27), `test_silver_angkasabiruretail.py` (12), `test_silver_abdestination.py` (9) — aturan silver per perusahaan:
+- Struktur: tepat 18 tabel per perusahaan, nama schema dan tabel berakhiran pemilik datanya, empat kolom teknis di setiap tabel.
+- Kunci pegawai: `id_employee` 8 digit berawalan 10/20/30, urut menurut TMT, tidak bentrok antar perusahaan, sama di semua tabel; Angkasa Biru Retail terhubung lewat `old_nip`.
+- Rujukan DWH: perusahaan memakai kode `AB-COMP-*`; tangga band sesuai seed; `fk_band_id` dan `band_name` mengikuti `job_class`.
+- Posisi terkini Angkasa Biru: `job_class`, direktorat, group, dan area dihitung ulang langsung dari raw sebagai pembanding; tebakan area dari nama posisi tidak dipakai bila atasan membantahnya.
+- Nominatif: nilai API tidak pernah ditimpa; hanya baris riwayat terakhir yang diisi dan hanya bila nama jabatan sama; ketepatan pencocokan minimal 97%; cakupan area, direktorat, dan group setelah pengayaan.
+- Konversi: tanggal ISO UTC menjadi tanggal WIB, tanggal tidak sah menjadi NULL; rating kinerja Angkasa Biru menjadi skor 75/100/110/120.
+- Lain-lain: entitas tanpa sumber terbentuk kosong; hirarki unit organisasi konsisten; varian posisi merujuk master tanpa awalan `PM_`; pegawai aktif belum melewati usia pensiun; tanggal akhir kontrak setelah tanggal mulai.
+- Aspirasi karier (TMS): semua baris masuk, pegawai/posisi/job family targetnya dikenal, satu baris per pegawai per sumber aspirasi, tanggal tidak di masa depan.
+
+`test_harmonisasi.py` (14) — keseragaman antar perusahaan:
+- Kolom dan tipe data setiap entitas sama di ketiga perusahaan.
+- Nilai mengikuti daftar baku; nama dan teks rujukan huruf besar; penanda kosong (`-`, `N/A`) menjadi NULL.
+- `job_class` pegawai dan varian posisi di dalam tangga band, dan pegawai yang masuk tangga benar-benar mendapat band.
+- `id_employee` 8 digit dengan awalan berbeda per perusahaan; satu-satunya yang berbagi adalah pegawai Talent Mobility.
+
+`test_gold.py` (21) — star schema dan analitik:
+- Struktur: tepat 3 fact + 10 dimensi; kunci unit dan posisi berawalan kode perusahaan; varian bawaan hanya untuk master tanpa varian; tipe posisi terisi untuk semua master.
+- Rekonsiliasi: `dim_employee` memuat semua orang sekali; fact hanya memuat pegawai aktif dan jumlahnya sama dengan silver per perusahaan.
+- Top talent sama dengan master data; kolom master data yang tidak dipakai tidak ikut masuk DWH; umur wajar.
+- EQS dan 9-Box: komponen dan sumbu di rentang 0–100; `eqs_score` adalah rata-rata tertimbang enam komponen; nilai aspirasi dihitung ulang dari silver dan harus sama dengan gold; `nine_box_key` sah dan mayoritas pegawai terklasifikasi.
+- Talent Mobility: satu `id_employee` di perusahaan asal dan tujuan, satu baris per perpindahan, kunci unik, urutan benar, tepat satu perpindahan `is_current` per orang.
+- Metrik keberhasilan: kelima metrik di `gold_monitor` terukur dan mencapai target.
+
+`test_metabase.py` (hanya lokal, ±250) — dashboard: setiap kartu jalan untuk semua pilihan filter Perusahaan, hanya
+membaca `gold` dan `gold_monitor`, tidak menampilkan nama atau nomor pegawai; grafik persen berjumlah 100 per
+perusahaan; role Metabase tidak bisa membaca schema lain maupun mengubah data.
 
 ### Penanganan error
 

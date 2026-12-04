@@ -95,7 +95,7 @@ def test_load_raw_memakai_fase_load_dan_run_id(monkeypatch):
 
 
 def test_dag_terbentuk_tepat_dari_sumber_aktif(dagbag):
-    """Satu DAG per sources/*.yaml. ITDC ditangguhkan, jadi pipeline_itdc tidak boleh muncul."""
+    """Satu DAG per sources/*.yaml; sumber tanpa berkas YAML (mis. pipeline_itdc) tidak boleh muncul."""
     from ingestion.config import list_sources
 
     assert set(dagbag.dags) == {f"pipeline_{s}" for s in list_sources()}

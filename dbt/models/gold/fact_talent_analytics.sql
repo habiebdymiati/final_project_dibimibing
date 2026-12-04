@@ -2,7 +2,7 @@
   Analitik talenta per pegawai AKTIF per periode (semester), sesuai katalog BRD 6.2 dan lampiran 7.1-7.2.
 
   Komponen EQS (skala 0-100) dan bobotnya (lampiran 7.1):
-    kinerja    25%  rata-rata skor kinerja 3 tahun, dinormalkan per sumber (AP skala 0-120, Angkasa Biru Retail 0-5)
+    kinerja    25%  rata-rata skor kinerja 3 tahun, dinormalkan per sumber (Angkasa Biru skala 0-120, Angkasa Biru Retail 0-5, Angkasa Biru Destination 0-100)
     kompetensi 20%  job_fit_score periode terbaru (competency_assessment)
     pengalaman 15%  masa kerja pada job family yang sama; 120 bulan (10 tahun) dihitung 100
     aspirasi   30%  komposit 4 sumber aspirasi karier (career_aspiration dari Angkasa Biru TMS, katalog BRD 5.1):

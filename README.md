@@ -49,7 +49,6 @@ Airflow dan Metabase tidak dibuka ke host.
 | `silver_<sumber>` | DWH | `transform_silver` | 18 tabel per perusahaan (17 entitas katalog BRD + top_talent), **hanya field yang dibaca gold**, sudah diharmonisasi; nama schema dan tabel berakhiran pemilik datanya |
 | `fdw_silver_<sumber>` | Data Hub | `build_gold` | Foreign table cermin silver (tanpa salinan); dibuat ulang tiap run oleh `ingestion/fdw_silver.py` |
 | `gold` | Data Hub | `build_gold` | Star schema gabungan semua perusahaan: 3 fact + 10 dimensi (katalog BRD 6.2); kunci diawali kode sumber (`AB-`, `ABR-`, `ABD-`); baris `UNKNOWN` menjamin relasi fact selalu berpasangan |
-
 | `gold_monitor` | Data Hub | `build_gold` | Hasil ukur lima metrik keberhasilan proyek (`monitor_*`), dihitung ulang tiap run dari silver dan gold; di luar star schema |
 
 ## 2. Menjalankan
@@ -92,10 +91,10 @@ task hanya berjalan bila task sebelumnya sukses. Gagal diulang otomatis 3 kali d
 
 ![Enam tahap pipeline beserta hasil dan yang dicek bila gagal](docs/img/proses-2-tahapan.png)
 
-| Task | Yang dikerjakan | Durasi normal (AP / Angkasa Biru Retail) |
+| Task | Yang dikerjakan | Durasi normal (Angkasa Biru / Angkasa Biru Retail) |
 |---|---|---|
 | `check_connections` | MinIO, Postgres DWH, dan Data Hub terjangkau; bucket arsip siap | < 1 menit |
-| `extract_api` | Endpoint API → arsip JSON di MinIO; status `extracted` di `_ingestion_log`. Belum menyentuh Postgres | ±2–3 menit / < 1 menit (lewat mock; API asli: 21–23 menit / ±5 menit) |
+| `extract_api` | Endpoint API → arsip JSON di MinIO; status `extracted` di `_ingestion_log`. Belum menyentuh Postgres | ±2–3 menit / < 1 menit |
 | `load_raw` | Arsip batch run ini → `raw_<sumber>` (JSONB); status `success`. Tidak menyentuh API: isi Postgres persis isi arsip | ±1 menit / < 1 menit |
 | `flatten_raw_tables` | JSONB batch sukses terakhir → `raw_table_<sumber>` (truncate + insert) | < 1 menit |
 | `transform_silver` | Muat CSV referensi, lalu `dbt build --target dwh`: seed, registry, staging, silver + uji | ±1 menit |
@@ -117,22 +116,20 @@ Tiga lapis percobaan ulang:
 
 **Mode sumber** (`<SUMBER>_SOURCE_MODE` di `.env`, satu per sumber: `ANGKASABIRU_`, `ANGKASABIRURETAIL_`,
 `ABDESTINATION_`, `LMS_`, `TMS_`): `live` menarik lewat HTTP
-dari `*_API_BASE_URL`, yang secara bawaan menunjuk instance mock; ganti ke URL asli (tersimpan
-sebagai komentar di `.env`) untuk memakai API produksi. `sample` membaca fixture offline
-`data/sample/<sumber>/*.json` langsung tanpa HTTP (PII, di luar git; segarkan dengan `make sample-refresh`) —
-tanpa pelengkap data mock. Endpoint `optional: true` yang 404 diarsipkan dan dimuat kosong, bukan kegagalan.
+dari `*_API_BASE_URL`, yang secara bawaan menunjuk instance mock; ganti nilainya di `.env` untuk memakai
+API produksi. `sample` membaca fixture offline `data/sample/<sumber>/*.json` langsung tanpa HTTP
+(sintetis, di luar git; dibangkitkan `make data`). Endpoint `optional: true` yang 404 diarsipkan dan dimuat kosong, bukan kegagalan.
 
 **Variabel sumber TMS** di `.env` (pola sama dengan LMS): `TMS_SOURCE_MODE` (bawaan `live`),
 `TMS_API_BASE_URL` (bawaan `http://mock-tms:8000/api`), `TMS_API_KEY` (contoh `mock-tms-key`; nilai yang sama
 diteruskan ke instance mock), `TMS_MINIO_BUCKET` (bawaan `tms-raw`), dan port host `MOCK_TMS_PORT` (bawaan `8105`).
 
-**Catatan API** — Angkasa Biru Retail: autentikasi header `api_key`/`x-api-key`; endpoint `companies` di API asli sering
-HTTP 522 dan biasanya berhasil pada percobaan berikutnya. Angkasa Biru: bearer login (`POST /login`, token
-di-cache, login ulang otomatis saat 401), paginasi `page`/`limit`, pembungkus respons bervariasi (ditangani
-`_unwrap`), dan `getEmployeeIdentification` ditarik **per NIK** (±7.600 request) karena halaman besarnya
-selalu gagal di server asli — penyebab extract API asli ±20 menit. **Instance mock meniru semua perilaku
-ini** (auth, paginasi, fan-out per NIK, pembungkus ganda) dan menerima kredensial yang sama dari `.env`,
-jadi konektor teruji terhadap perilaku produksi.
+**Catatan API** — Angkasa Biru Retail: autentikasi header `api_key`/`x-api-key`, tanpa paginasi. Angkasa Biru:
+bearer login (`POST /login`, token di-cache, login ulang otomatis saat 401), paginasi `page`/`limit`,
+pembungkus respons bervariasi (ditangani `_unwrap`), dan `getEmployeeIdentification` ditarik **per NIK**
+(±7.500 request), sehingga extract Angkasa Biru paling lama. Angkasa Biru Destination: bearer token statis,
+paginasi `page`/`per_page`. **Instance mock menyediakan semua perilaku ini** (auth, paginasi, fan-out per NIK,
+pembungkus ganda) dan menerima kredensial yang sama dari `.env`.
 
 ## 4. Transformasi dan model data
 
@@ -166,8 +163,9 @@ ditambah empat kolom teknis. Tujuh entitas yang tidak dibaca gold tidak lagi dib
 `employee_family_member`, `employee_assignment_history`, `employee_leave_history`, `employee_education_history`,
 `employee_secondary_assignment`, `position_competency_requirement`); datanya tetap lengkap di layer raw, jadi
 bisa dibangun lagi kapan pun dibutuhkan. Acuan struktur: `data_catalogue/resume/data-catalogue-4.0-silver-gold.html`
-(lokal); acuan pemetaan: `data/refrence/mapping api to <perusahaan>.csv`. Entitas bagian 5 lainnya (eqs_score, nine_box_classification,
-talent_pool, dst.) adalah keluaran Angkasa Biru TMS (inbound) dan **tidak dimuat ke core** — EQS dan 9-Box justru
+(lokal); acuan pemetaan: `data/refrence/mapping api to <perusahaan>.csv` (lokal, untuk Angkasa Biru dan
+Angkasa Biru Retail). Entitas bagian 5 lainnya (eqs_score, nine_box_classification,
+talent_pool, dst.) adalah keluaran Angkasa Biru TMS (inbound) dan **tidak dimuat ke silver** — EQS dan 9-Box justru
 dihitung DWH di gold dari rumus lampiran 7.1–7.2.
 
 ![ERD silver: 18 tabel per perusahaan, hanya field yang dibaca gold](docs/img/erd-silver.png)
@@ -185,21 +183,21 @@ Prinsip model staging (`dbt/models/staging/<sumber>/`, makro `dbt/macros/raw_kol
   pernah dicocokkan satu sama lain. Angkasa Biru Retail dikunci pada NIP lama (`old_nip`; `new_nip` disamakan), karena endpoint lama dan baru
   memakai dua nomor pegawai berbeda.
 - **Berkas referensi** (`data/`, dimuat `ingestion/load_reference.py`): TMT karyawan (urutan `id_employee`,
-  `dt_birth` AP), nominatif (pengayaan, tabel di bawah), master data (top talent;
+  `dt_birth` Angkasa Biru), nominatif (pengayaan, tabel di bawah), master data (top talent;
   hanya baris perusahaan terkait dan kolom `NIK` + `Top Talent` yang dimuat — sisanya PII perusahaan lain).
-- **Field dari posisi terkini AP** (`int_posisi_terkini_angkasabiru`): `job_class`, `directorate_name`,
+- **Field dari posisi terkini Angkasa Biru** (`int_posisi_terkini_angkasabiru`): `job_class`, `directorate_name`,
   `org_group_name`, `area_name` diisi dari varian posisi terakhir; pegawai tanpa varian memakai aturan
   cadangan berbasis nama posisi yang terukur akurasinya; kolom `sumber_*` mencatat aturan mana yang mengisi.
 - **Kolom teknis** di setiap tabel: `dwh_source_system`, `dwh_batch_id`, `dwh_extracted_at`, `dwh_loaded_at`.
 
-**Pengayaan nominatif AP** (`Data Pegawai 08092026 - Nominatif.csv`, bersifat history — **hanya mengisi yang
+**Pengayaan nominatif Angkasa Biru** (`Data Pegawai 08092026 - Nominatif.csv`, bersifat history — **hanya mengisi yang
 kosong dari API**, tidak pernah menimpa):
 
 | Kolom silver | Cara mengisi saat API kosong |
 |---|---|
 | `employee_profile.area_name` | `Area` (kode bandara) → `branches.NAME_ALIAS` → `NAME_AREA` |
 | `employee_profile.directorate_name` | `Direktorat` → `directorates.name_directorat` |
-| `employee_position_history.fk_position_variant_id` | Baris terakhir: nama jabatan + area + unit → varian posisi, bila kandidat tepat satu **dan** nama jabatan API sama (uji: 99,4% benar) |
+| `employee_position_history.fk_position_variant_id` | Baris terakhir: nama jabatan + area + unit → varian posisi, bila kandidat tepat satu **dan** nama jabatan API sama (ketepatannya diuji `tests/test_silver.py`, minimal 97%) |
 | `employee_profile.org_group_name` | Group dari posisi hasil pencocokan (bukan dari `Unit`, tingkatnya berbeda) |
 
 **Harmonisasi antar perusahaan** (diuji `tests/test_harmonisasi.py`): field yang sama bertipe, berformat,
@@ -211,12 +209,13 @@ lolos apa adanya dan muncul sebagai WARN `accepted_values` — tinggal tambah ba
 
 | Band | Angkasa Biru | Angkasa Biru Retail | Angkasa Biru Destination | Kategori |
 |---|---|---|---|---|
-| Band 1 (BOD-1) | 18–23 | 17 ke atas | 17 ke atas | Executive |
+| Band 1 (BOD-1) | 18–23 | 17–23 | 17–23 | Executive |
 | Band 2 (BOD-2) | 16–17 | 14–16 | 14–16 | Senior Managerial |
 | Band 3 (BOD-3) | 14–15 | 12–13 | 12–13 | Managerial |
 | Band 4 (BOD-4) | 7–13 | 7–11 | 7–11 | Operational |
 
 Nama band sama antar perusahaan, jadi rujukan ke band selalu memakai pasangan (sumber, nama band).
+`job_class` di luar rentang 7–23 tidak memperoleh band.
 
 **Top talent**: `silver_<sumber>.top_talent_<sumber>` (bukan entitas katalog) dari kolom `Top Talent`
 master data — `Ya` = true; `Tidak`, kosong, atau tidak terdaftar = false. Bukan dihitung DWH.
@@ -236,8 +235,8 @@ Star schema gabungan di Data Hub, sesuai katalog BRD 6.2: **3 fact + 10 dimensi*
   varian, jadi jumlah varian bawaan 0 di ketiga perusahaan.
 - **Riwayat fact dipertahankan**: `fact_employee_snapshot` per tanggal (run di tanggal yang sama menimpa
   baris tanggal itu saja), `fact_talent_analytics` per periode semester (`period_key`, mis. `2026-S2`).
-- **EQS dan 9-Box dihitung DWH** (lampiran katalog 7.1–7.2); masukan yang tidak ada di API asli
-  dilengkapi instance mock. Komponen EQS: kinerja 25% (rata-rata 3 tahun, dinormalkan per
+- **EQS dan 9-Box dihitung DWH** (lampiran katalog 7.1–7.2); masukannya (job fit, learning agility, aspirasi)
+  disediakan instance mock. Komponen EQS: kinerja 25% (rata-rata 3 tahun, dinormalkan per
   sumber: Angkasa Biru skala 0–120, Angkasa Biru Retail 0–5, Angkasa Biru Destination 0–100), kompetensi/job fit 20%, pengalaman 15% (masa kerja di job family
   yang sama, 10 tahun = 100), aspirasi 30% (dari `career_aspiration` Angkasa Biru
   TMS: komposit empat sumber aspirasi berbobot individual 20, supervisor 20, job holder 30, unit 30 —
@@ -271,7 +270,7 @@ dan empat dashboard di koleksi *Angkasa Biru Data Hub*. Kartu yang dihapus dari 
 |---|---|
 | Gold · Tenaga Kerja | Profil pegawai aktif: jenjang, top talent, umur, masa kerja, kontrak, sebaran organisasi, kelengkapan data per perusahaan |
 | Gold · Organisasi & Posisi | Unit organisasi per level, posisi master/varian, unit dengan pegawai terbanyak |
-| Gold · Talenta | Analitik `fact_talent_analytics` periode berjalan: EQS (rata-rata, distribusi, per band, top talent vs lainnya), rata-rata komponen EQS, kisi 9-Box beserta komposisi klaster per perusahaan; Talent Mobility (`fact_talent_mobility`): jumlah, rute asal → sekarang, rekap masuk/keluar per perusahaan |
+| Gold · Talenta | Analitik `fact_talent_analytics` periode berjalan: EQS (rata-rata, distribusi, per band, top talent vs lainnya), rata-rata komponen EQS, kisi 9-Box beserta komposisi klaster per perusahaan; Talent Mobility (`fact_talent_mobility`): total orang dan perpindahan, matriks 3×3 asal → tujuan, rute, rekap masuk/keluar per perusahaan |
 | Gold · Metrik Keberhasilan | Lima metrik keberhasilan proyek dari `gold_monitor`: target dan hasil terukur (cakupan pemetaan label ≥ 99%, konsistensi lintas perusahaan 100%, cakupan sumber 3 dari 3, rekonsiliasi silver–gold 0, efisiensi pelaporan 1 query), beserta rincian per atribut dan per perusahaan |
 
 Keempatnya punya filter Perusahaan dan membaca snapshot terakhir. Perbandingan antarperusahaan memakai persen
@@ -288,11 +287,11 @@ diperlukan untuk menjalankan, menguji, dan menjelaskannya:
 | `sources/` | Definisi sumber: endpoint, autentikasi, jadwal, mode, berkas referensi |
 | `ingestion/` | `run_ingest` (dua fase: extract API → MinIO, load MinIO → raw), `flatten`, `load_reference`, `fdw_silver`, konektor, loader |
 | `airflow/dags/` | Generator DAG: enam task, jadwal, percobaan ulang. Menambah sumber = menambah YAML; salah tulis satu YAML menggagalkan semua DAG |
-| `dbt/` | Seed, macro, model `staging/<sumber>/`, `registry/`, `silver/<sumber>/`, `gold/`, beserta uji datanya |
+| `dbt/` | Seed, macro, model `staging/<sumber>/`, `registry/`, `silver/<sumber>/`, `gold/` (termasuk `gold/monitor/` untuk metrik keberhasilan), beserta uji datanya |
 | `db/` | Init schema DWH dan Data Hub (hanya berlaku saat volume database pertama dibuat) |
 | `scripts/dbt*` | Pembungkus dbt di dalam image (`dbt-dwh`, `dbt-datahub`) |
 | `tests/` | pytest: ingestion, raw_table, silver, harmonisasi, gold, struktur DAG |
-| `mock_api/` | Instance API tiruan (FastAPI): `app.py` meniru perilaku API asli, `bangun_data.py` memuat fixture + melengkapi data yang tidak ada di API asli (deterministik) |
+| `mock_api/` | Instance API tiruan (FastAPI): `app.py` melayani kelima sumber (auth, paginasi, pembungkus respons), `bangun_data.py` membangkitkan seluruh data sintetis secara deterministik (juga CSV referensi dan fixture sample lewat `make data`) |
 | `docs/` | Diagram proses (Mermaid + PNG) yang dipakai README ini; cara render ulang di `docs/diagrams/README.md` |
 | Akar | `Dockerfile` (image tunggal Airflow+dbt+pytest), `docker-compose.yml`, `Makefile`, `requirements*.txt`, `pytest.ini`, `.env.example` |
 
@@ -305,7 +304,7 @@ diperlukan untuk menjalankan, menguji, dan menjelaskannya:
 | `data/sample/` | Fixture mode offline, **sintetis** — ikut dibangkitkan `make data` | Mode `live` (mock) tidak terpengaruh |
 | `bi/`, `tests/test_metabase.py` | Definisi dan penyediaan dashboard | Dashboard yang ada tetap jalan, tak bisa dibuat ulang |
 | `scripts/catalogue/`, `scripts/*.py` lain | Pembangkit dokumen katalog dan data contoh | Pipeline tetap jalan |
-| `data_catalogue/`, `brd/`, `deliverable/`, `arsip/` | Dokumen, katalog, arsip (berisi contoh nilai asli) | Pipeline tetap jalan |
+| `data_catalogue/` (serta `brd/`, `deliverable/`, `arsip/` bila ada) | Katalog data, ERD, dan dokumen pendukung | Pipeline tetap jalan |
 
 **Menambah sumber baru**: (1) tambah `sources/<nama>.yaml` — DAG `pipeline_<nama>` terbentuk otomatis dan
 layer raw langsung jalan; (2) tambah schema `raw_<nama>`/`raw_table_<nama>` di `db/dwh/init/01_schemas.sql`
@@ -316,10 +315,9 @@ dan tambahkan blok `dbt:` di YAML sumber; (4) untuk gold: daftarkan di `vars.gol
 ## 7. Pengujian dan saat ada masalah
 
 `make test` menjalankan ±160 pemeriksaan pytest terhadap data terpasang (butuh stack hidup); bila
-`tests/test_metabase.py` yang hanya lokal ikut ada, jumlahnya ±340. dbt juga menguji dirinya saat
-`transform_silver`/`build_gold` (±150 uji di DWH, ±60 di gold): uji kunci (`unique`, `not_null`) menggagalkan run.
-Uji relasi dan daftar nilai berstatus WARN di silver, sedangkan di gold uji relasi fact ke dimensi ikut menggagalkan run. Dengan data sintetis yang konsisten penuh, kondisi normalnya 0 WARN;
-dengan API asli wajar muncul beberapa WARN bawaan kualitas sumber.
+`tests/test_metabase.py` yang hanya lokal ikut ada, jumlahnya ±400. dbt juga menguji dirinya saat
+`transform_silver`/`build_gold` (±150 uji di DWH, ±65 di gold): uji kunci (`unique`, `not_null`) menggagalkan run.
+Uji relasi dan daftar nilai berstatus WARN di silver, sedangkan di gold uji relasi fact ke dimensi ikut menggagalkan run. Dengan data sintetis yang konsisten penuh, kondisi normalnya 0 WARN.
 
 ### Penanganan error
 

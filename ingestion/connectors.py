@@ -25,7 +25,7 @@ class EndpointNotFound(ExtractError):
 
 
 # Kunci pembungkus daftar baris pada respons API. 'data' dipakai Angkasa Biru Retail dan Angkasa Biru
-# (AP membungkus ganda: {"data": {"data": [...], "pagination": ...}}); 'result' dipakai API bergaya SF6
+# (Angkasa Biru membungkus ganda: {"data": {"data": [...], "pagination": ...}}); 'result' dipakai API bergaya SF6
 # (SF6), yang membungkus baris bersama metadata paginasi: {"result": [...], "total_data": N}.
 ENVELOPE_KEYS = ("data", "result")
 

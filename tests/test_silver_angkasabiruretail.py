@@ -92,7 +92,7 @@ def test_new_nip_sama_dengan_old_nip(dwh):
                            where p.old_nip is distinct from m.nip_asal or p.id_employee <> m.id_employee""") == 0
 
 
-# Selaras dengan Angkasa Biru: 17 ke atas Band 1, 14-16 Band 2, 12-13 Band 3, 7-11 Band 4.
+# Selaras dengan Angkasa Biru: 17-23 Band 1, 14-16 Band 2, 12-13 Band 3, 7-11 Band 4.
 TANGGA_BAND = [("Band 1", "BOD-1", 17, 23), ("Band 2", "BOD-2", 14, 16),
                ("Band 3", "BOD-3", 12, 13), ("Band 4", "BOD-4", 7, 11)]
 

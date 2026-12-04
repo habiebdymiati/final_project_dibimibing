@@ -1,6 +1,6 @@
 {#
-  Mapping AP (katalog BRD 4.5): competency_assessment <- competency_assessment.
-  Endpoint tidak ada di API asli ("AP — tidak ada" di katalog) -> dilengkapi instance tiruan (mock).
+  Mapping AB (katalog BRD 4.5): competency_assessment <- competency_assessment.
+  Endpoint tidak ada di API asli ("tidak ada" di katalog) -> dilengkapi instance tiruan (mock).
 #}
 select
     {{ id_employee('angkasabiru', ab('competency_assessment', 'id_employee')) }} as id_employee,

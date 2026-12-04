@@ -1,7 +1,7 @@
 angkasabiruretail:
   target: dwh
   outputs:
-    # Warehouse antara: raw -> staging -> intermediate -> core
+    # DWH: raw -> raw_table -> staging -> silver (per perusahaan)
     dwh:
       type: postgres
       host: "{{ env_var('DWH_HOST', 'localhost') }}"
@@ -11,7 +11,7 @@ angkasabiruretail:
       dbname: "{{ env_var('DWH_DB') }}"
       schema: staging
       threads: 4
-    # Target akhir: marts (star schema) dibangun dari core yang sudah dipublish
+    # Data Hub: gold (star schema), dibangun dari silver lewat foreign table
     datahub:
       type: postgres
       host: "{{ env_var('DATAHUB_HOST', 'localhost') }}"

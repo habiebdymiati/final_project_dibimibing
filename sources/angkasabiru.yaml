@@ -2,8 +2,8 @@
 # Definisi sumber: PT Angkasa Biru Indonesia / Angkasa Biru Airports (API HRIS AB)
 # Autentikasi: POST /login (username+password dari .env) -> bearer token (TTL 1 jam;
 # konektor otomatis login ulang saat 401). Semua endpoint berpaginasi page/limit.
-# Catatan: endpoint ber-parameter nik (getEmployeePerformance dll.) ternyata
-# mengembalikan SELURUH pegawai bila nik tidak dikirim, jadi tidak perlu fan-out per NIK.
+# Catatan: endpoint ber-parameter nik (getEmployeePerformance dll.) mengembalikan seluruh pegawai
+# bila nik tidak dikirim, jadi hanya getEmployeeIdentification yang ditarik per NIK.
 # =============================================================================
 source: angkasabiru
 type: rest_api
@@ -64,8 +64,7 @@ endpoints:
   - {name: "positions", path: "/getPosition"}
   # --- Employee Master
   - {name: "employee_profile", path: "/getEmployeeProfile"}
-  # getEmployeeIdentification: halaman >=2 selalu 500/timeout di sisi server (berapa pun limit),
-  # dan satu halaman besar >2000 baris juga timeout -> tarik per NIK dari roster employee_profile.
+  # getEmployeeIdentification ditarik per NIK (fan-out) dari roster employee_profile, dengan halaman kecil.
   - name: "employee_identification"
     path: "/getEmployeeIdentification"
     page_limit: 100

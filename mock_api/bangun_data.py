@@ -61,7 +61,7 @@ KOMPETENSI = [("Conceptual Thinking - CTH", "1"), ("Agility & Adaptability - AAD
               ("Driving Execution - DEX", "3"), ("Building Strategic Partnership - BSP", "3"),
               ("Business Perspective - BPR", "3"), ("Driving Innovation - DIN", "3")]
 KATEGORI_KOMPETENSI = {"1": "Core Competency", "2": "Leadership Competency", "3": "Functional Competency"}
-# bentuk baku tiap kompetensi (hasil seed map_nilai_angkasabiruretail); dipakai langsung oleh data AP
+# bentuk baku tiap kompetensi (hasil seed map_nilai_angkasabiruretail); dipakai langsung oleh data Angkasa Biru
 KOMPETENSI_BAKU = {"Conceptual Thinking - CTH": "Conceptual Thinking", "Agility & Adaptability - AAD": "Agility & Adaptability",
                    "Intitiative - INI": "Initiative", "Attention to Detail - ATD": "Attention to Detail",
                    "Customer Focus - CFO": "Customer Focus Orientation",

@@ -1,5 +1,5 @@
 {#
-  Mapping AP (katalog BRD 4.3): learning_history <- employee_learning (id_employee, is_mandatory, dt_completion). Hanya field yang dibaca gold yang dimuat (Data Catalogue 4.0).
+  Mapping AB (katalog BRD 4.3): learning_history <- employee_learning (id_employee, is_mandatory, dt_completion). Hanya field yang dibaca gold yang dimuat (Data Catalogue 4.0).
   is_mandatory tidak ada di API asli -> dilengkapi instance tiruan (mock); bila kosong dianggap false.
   Baris kembar identik dari sumber disatukan per pelatihan (id_learning) sebelum kolomnya dipangkas.
 #}

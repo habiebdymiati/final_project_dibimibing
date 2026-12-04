@@ -17,7 +17,7 @@
 
 {#
   Gabungkan satu entitas silver dari semua sumber pada var gold_sources.
-  Tiap baris membawa source_system_code (angkasabiru, angkasabiruretail) dan kode_sumber (API, SNH) untuk membentuk kunci gold:
+  Tiap baris membawa source_system_code (angkasabiru, angkasabiruretail, abdestination) dan kode_sumber (AB, ABR, ABD) untuk membentuk kunci gold:
   id milik sumber (unit, posisi) bisa saja sama antar perusahaan, jadi kuncinya selalu diawali kode sumber.
 #}
 {% macro dari_silver(entitas, kolom) %}

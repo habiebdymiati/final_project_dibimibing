@@ -1,8 +1,8 @@
 # =============================================================================
 # Angkasa Biru Data Harmonization - stack end-to-end
 #
-#   Sumber (API) -> MinIO (raw) -> Postgres DWH (raw/staging/core) -> dbt
-#                -> publish (postgres_fdw) -> Postgres Data Hub (core + marts)
+#   Sumber (API) -> MinIO (arsip raw) -> Postgres DWH (raw/raw_table/staging/silver) -> dbt
+#                -> postgres_fdw -> Postgres Data Hub (gold) -> Metabase
 #   Orkestrasi: Airflow
 #
 # Jalankan:   docker compose up -d --build
@@ -13,13 +13,13 @@ name: angkasabiru-datahub
 x-pipeline-env: &pipeline-env
   # Zona waktu seluruh container = waktu perangkat (ubah lewat TZ di .env)
   TZ: ${TZ:-Asia/Jakarta}
-  # Postgres DWH (warehouse antara: raw -> staging -> intermediate -> core)
+  # Postgres DWH (raw -> raw_table -> staging -> silver)
   DWH_HOST: postgres-dwh
   DWH_PORT: "5432"
   DWH_DB: ${DWH_DB:-angkasabiru_dwh}
   DWH_USER: ${DWH_USER:-dwh}
   DWH_PASSWORD: ${DWH_PASSWORD:-dwh_dev_password}
-  # Postgres Data Hub (target akhir: core + marts)
+  # Postgres Data Hub (target akhir: gold)
   DATAHUB_HOST: postgres-datahub
   DATAHUB_PORT: "5432"
   DATAHUB_DB: ${DATAHUB_DB:-angkasabiru_datahub}
@@ -173,7 +173,7 @@ services:
     volumes:
       - minio-data:/data
 
-  # --- Visualisasi: Metabase membaca Data Hub (marts + meta) lewat role read-only ---
+  # --- Visualisasi: Metabase membaca Data Hub (gold dan gold_monitor) lewat role read-only ---
   postgres-metabase:
     image: postgres:16-alpine
     container_name: angkasabiru-postgres-metabase
@@ -264,7 +264,7 @@ services:
       airflow-init:
         condition: service_completed_successfully
 
-  # Tools CLI (ingestion, dbt, publish, pytest) memakai image yang sama.
+  # Tools CLI (ingestion, dbt, pytest) memakai image yang sama.
   #   docker compose run --rm runner python -m ingestion.run_ingest --source angkasabiruretail
   #   docker compose run --rm runner dbt-dwh build
   runner:

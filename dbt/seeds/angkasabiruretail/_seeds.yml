@@ -3,9 +3,8 @@ seeds:
   - name: ref_band_angkasabiruretail
     description: >
       Tangga band Angkasa Biru Retail: band diturunkan dari rentang job_class (bukan disalin dari endpoint bands), selaras dengan
-      Angkasa Biru: 17 ke atas Band 1 (BOD-1), 14-16 Band 2 (BOD-2), 12-13 Band 3 (BOD-3),
-      7-11 Band 4 (BOD-4). Batas atas teknis Band 1 ditulis 23 (plafon yang sama dengan tangga Angkasa Biru; job_class
-      tertinggi di data Angkasa Biru Retail 20). job_class di bawah 7 dan kelas berhuruf seperti 4B tidak memperoleh band.
+      Angkasa Biru: 17-23 Band 1 (BOD-1), 14-16 Band 2 (BOD-2), 12-13 Band 3 (BOD-3), 7-11 Band 4 (BOD-4).
+      job_class di luar 7-23 dan kelas berhuruf seperti 4B tidak memperoleh band.
     config:
       column_types: {band_sequence: integer, job_class_min: integer, job_class_max: integer}
   - name: ref_company_angkasabiruretail
